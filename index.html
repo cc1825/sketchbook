@@ -544,8 +544,8 @@
   <div class="dlg-head"><h2 id="dlgTitle">올리기 설정</h2><button id="closeDlg" class="icon-btn btn-ghost" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button></div>
   <p class="hint" style="margin-bottom:0">사진을 저장소에 올리려면 GitHub 토큰이 필요해요. 토큰은 이 기기의 브라우저에만 저장되고, 코드나 저장소에는 들어가지 않아요. 보기만 할 때는 필요 없어요.</p>
   <label class="fld"><span>GitHub 토큰</span><input id="tok" type="password" placeholder="github_pat_…" autocomplete="off"></label>
-  <label class="fld"><span>Hugging Face 토큰<em>선택</em></span><input id="hfTok" type="password" placeholder="hf_…" autocomplete="off"></label>
-  <p class="hint" style="margin:6px 0 0;font-size:.82rem">AI로 움직이기에 쓰고, 있으면 하루 무료 사용량이 늘어요.</p>
+  <label class="fld"><span>Hugging Face 토큰</span><input id="hfTok" type="password" placeholder="hf_…" autocomplete="off"></label>
+  <p class="hint" style="margin:6px 0 0;font-size:.82rem">AI로 움직이기에 꼭 필요해요. <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">huggingface.co/settings/tokens</a>에서 무료 계정으로 만들 수 있고(Read 권한이면 충분), 하루 무료 사용 시간(5분) 안에서 써요. 토큰은 이 기기에만 저장돼요.</p>
   <label class="fld"><span>아이 생일<em>선택</em></span><input id="birth" type="date"></label>
   <p class="hint" style="margin:6px 0 0;font-size:.82rem">그림을 그린 때의 나이를 보여 줄 때만 써요. 이 기기에만 저장되고 저장소에는 올라가지 않아요.</p>
   <p class="status" id="tokState"></p>
@@ -978,41 +978,116 @@ $("fxMake").onclick = async () => {
 };
 
 // ───────── 🤖 AI로 움직이기 (Hugging Face의 무료 Space 호출) ─────────
+// @gradio/client@1은 모든 요청에 credentials:"include"를 붙이는데, HF Space 프록시가
+// CORS preflight에 Access-Control-Allow-Credentials를 주지 않아 브라우저가 연결을 막아요.
+// 그래서 Space의 REST API(/gradio_api/upload → /call → SSE)를 직접 부릅니다.
 const AI = {
-  space: "KingNish/wan2-2-fast",
+  base: "https://kingnish-wan2-2-fast.hf.space",
+  api: "/generate_video",
   prompt: "make this child's drawing come alive with gentle cartoon motion, keep the same drawing style and colors",
   negative: "blurry, distorted, low quality, text, watermark, extra limbs"
 };
+function aiHeaders(hf, json) {
+  const h = {};
+  if (hf) h["X-HF-Authorization"] = "Bearer " + hf;   // HF가 읽고 Space 코드에는 전달하지 않아요
+  if (json) h["Content-Type"] = "application/json";
+  return h;
+}
+function aiDims(bw, bh) {
+  // Space가 쓰는 자동 크기 공식: 720*1024 픽셀 안에서 원본 비율을 지키고 32의 배수로
+  try {
+    const area = 720 * 1024, ar = bh / bw;
+    const pick = v => Math.min(1024, Math.max(256, Math.floor(v / 32) * 32));
+    return [pick(Math.sqrt(area * ar)), pick(Math.sqrt(area / ar))];
+  } catch (e) { return [768, 544]; }
+}
+async function aiAnimate(i, hf, st) {
+  const imgBlob = await (await fetch(i.src)).blob();
+  const fname = "drawing." + ((imgBlob.type.split("/")[1] || "png").replace("jpeg", "jpg"));
+  let dims = [768, 544];
+  try { const bmp = await createImageBitmap(imgBlob); dims = aiDims(bmp.width, bmp.height); if (bmp.close) bmp.close(); } catch (e) {}
+  // 1) 그림 올리기
+  const fd = new FormData();
+  fd.append("files", new File([imgBlob], fname, { type: imgBlob.type || "image/png" }));
+  const up = await fetch(AI.base + "/gradio_api/upload", { method: "POST", body: fd, headers: aiHeaders(hf) });
+  if (!up.ok) throw new Error("HF_HTTP_" + up.status);
+  const paths = await up.json();
+  if (!paths || !paths[0]) throw new Error("그림을 올리지 못했어요");
+  st.textContent = "AI가 그림을 움직이는 중… 1~2분 걸릴 수 있어요. 이 창을 닫지 마세요.";
+  // 2) 영상 만들기 요청 (입력 순서: 그림, 설명, 높이, 너비, 제외할 것, 길이(초), guidance, 단계, seed, seed 무작위)
+  const body = { data: [
+    { path: paths[0], orig_name: fname, meta: { _type: "gradio.FileData" } },
+    AI.prompt, dims[0], dims[1], AI.negative, 2, 0, 4, 42, true
+  ] };
+  const cr = await fetch(AI.base + "/gradio_api/call" + AI.api, { method: "POST", headers: aiHeaders(hf, true), body: JSON.stringify(body) });
+  if (!cr.ok) throw new Error("HF_HTTP_" + cr.status);
+  const { event_id } = await cr.json();
+  if (!event_id) throw new Error("요청을 시작하지 못했어요");
+  // 3) 결과 스트림(SSE) 읽기
+  const sr = await fetch(AI.base + "/gradio_api/call" + AI.api + "/" + event_id, { headers: { ...aiHeaders(hf), Accept: "text/event-stream" } });
+  if (!sr.ok || !sr.body) throw new Error("HF_HTTP_" + sr.status);
+  const reader = sr.body.getReader(), dec = new TextDecoder();
+  let buf = "", url = "", err = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let k;
+    while ((k = buf.indexOf("\n\n")) >= 0) {
+      const lines = buf.slice(0, k).split("\n"); buf = buf.slice(k + 2);
+      let name = "", data = "";
+      for (const ln of lines) {
+        if (ln.startsWith("event:")) name = ln.slice(6).trim();
+        else if (ln.startsWith("data:")) data += ln.slice(5).trim();
+      }
+      if (name === "complete") {
+        let out = null; try { out = JSON.parse(data); } catch (e) {}
+        const v = Array.isArray(out) ? out[0] : out;
+        url = (v && ((v.video && v.video.url) || v.url)) || (typeof v === "string" ? v : "");
+        if (!url && v && v.video && v.video.path) url = AI.base + "/gradio_api/file=" + v.video.path;
+      } else if (name === "error") {
+        let d = data; try { d = JSON.parse(data); } catch (e) {}
+        if (d && typeof d === "object") d = d.message || d.error || d.detail || d.title || "";
+        err = String(d || "ZeroGPU");
+      } else if (name === "generating" || name === "process_starts") {
+        st.textContent = "AI가 그림을 움직이는 중… 조금만 기다려 주세요. 이 창을 닫지 마세요.";
+      }
+      if (url || err) break;
+    }
+    if (url || err) break;
+  }
+  try { reader.cancel(); } catch (e) {}
+  if (err === "ZeroGPU") throw new Error("HF_LIMIT");
+  if (err) throw new Error(err);
+  if (!url) throw new Error("영상을 받지 못했어요");
+  const vb = await (await fetch(url)).blob();
+  await attachAnim(new File([vb], "ai.mp4", { type: "video/mp4" }));
+}
+function aiFailText(raw) {
+  const m = String(raw || "");
+  if (/HF_LIMIT|quota|ZeroGPU|runs limit|한도|usage limit/i.test(m)) return "Hugging Face 무료 사용량을 다 썼거나 잠시 붐비고 있어요. 잠시 뒤에 다시 해보세요.";
+  if (/HF_HTTP_(401|403)/.test(m)) return "Hugging Face 토큰이 틀렸거나 권한이 없어요. 설정에서 토큰을 다시 확인해 주세요.";
+  if (/HF_HTTP_429/.test(m)) return "요청이 많아요. 잠시 뒤에 다시 해보세요.";
+  if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return "Hugging Face 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해보세요.";
+  if (/그림을 올리지|요청을 시작하지|영상을 받지/.test(m)) return "AI 영상을 만들지 못했어요. " + m.slice(0, 80);
+  return "AI 영상을 만들지 못했어요. 오늘 무료 사용량을 다 썼거나 서버가 바쁠 수 있어요. 잠시 뒤에 다시 해보세요. (" + m.slice(0, 80) + ")";
+}
 $("aiBtn").onclick = async () => {
   const st = $("lbStatus"), i = curItem;
   if (!i) return;
   if (DEMO) { st.textContent = "체험 모드에서는 AI를 쓸 수 없어요. 저장소에 연결한 실제 페이지에서 써보세요."; return; }
   if (!store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
+  const hf = store.get(HF_KEY);
+  if (!hf) { tokState("AI로 움직이려면 Hugging Face 무료 토큰이 필요해요."); $("dlg").showModal(); return; }
   $("aiBtn").disabled = true;
   try {
     st.textContent = "AI에 연결하는 중…";
-    const { Client, handle_file } = await import("https://cdn.jsdelivr.net/npm/@gradio/client@1/dist/index.min.js");
-    const hf = store.get(HF_KEY);
-    const app = await Client.connect(AI.space, hf ? { hf_token: hf, token: hf } : {});
-    let ep = "/generate_video";
-    try {
-      const names = Object.keys((await app.view_api()).named_endpoints || {});
-      ep = names.find(n => n.includes("generate_video")) || names[0] || ep;
-    } catch (e) {}
-    const img = await (await fetch(i.src)).blob();
-    st.textContent = "AI가 그림을 움직이는 중… 1~2분 걸릴 수 있어요. 이 창을 닫지 마세요.";
-    // 입력 순서: 그림, 설명, 높이, 너비, 제외할 것, 길이(초), guidance, 단계, seed, seed 무작위
-    const res = await app.predict(ep, [handle_file(img), AI.prompt, 768, 544, AI.negative, 2, 0, 4, 42, true]);
-    const v = res.data[0], url = (v && (v.video && v.video.url || v.url)) || (typeof v === "string" ? v : "");
-    if (!url) throw new Error("영상을 받지 못했어요");
-    const blob = await (await fetch(url)).blob();
-    await attachAnim(new File([blob], "ai.mp4", { type: "video/mp4" }));
+    await aiAnimate(i, hf, st);
   } catch (e) {
-    st.textContent = "AI 영상을 만들지 못했어요. 오늘 무료 사용량을 다 썼거나 서버가 바쁠 수 있어요. 잠시 뒤에 다시 해보세요. (" + String((e && e.message) || e).slice(0, 80) + ")";
+    st.textContent = aiFailText((e && e.message) || e);
   }
   $("aiBtn").disabled = false;
 };
-
 
 function show(view) {
   $("galleryView").hidden = view !== "gallery";
@@ -1022,8 +1097,8 @@ function show(view) {
 }
 
 // ───────── 설정(토큰) ─────────
-function tokState() {
-  $("tokState").textContent = "GitHub 토큰: " + (store.get(TOKEN_KEY) ? "저장됨" : "없음") + " · Hugging Face 토큰: " + (store.get(HF_KEY) ? "저장됨" : "없음");
+function tokState(note) {
+  $("tokState").textContent = (note ? note + " " : "") + "GitHub 토큰: " + (store.get(TOKEN_KEY) ? "저장됨" : "없음") + " · Hugging Face 토큰: " + (store.get(HF_KEY) ? "저장됨" : "없음");
 }
 $("setBtn").onclick = () => { tokState(); $("dlg").showModal(); };
 $("closeDlg").onclick = () => $("dlg").close();
