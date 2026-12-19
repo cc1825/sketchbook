@@ -1016,7 +1016,7 @@ async function aiAnimate(i, hf, st) {
   if (!up.ok) throw new Error("HF_HTTP_" + up.status);
   const paths = await up.json();
   if (!paths || !paths[0]) throw new Error("그림을 올리지 못했어요");
-  st.textContent = "AI가 그림을 움직이는 중… 30초~1분쯤 걸려요. 이 창을 닫지 마세요.";
+  st.textContent = "AI가 그림을 움직이는 중… 30초~2분쯤 걸릴 수 있어요. 이 창을 닫지 마세요.";
   // 2) 영상 만들기 요청 (입력 순서: 그림, 설명, 단계 수, 제외할 것, 길이(초), guidance, guidance2, seed, seed 무작위)
   //    이 Space가 그림 크기는 알아서 맞춰 줘요.
   const body = { data: [
