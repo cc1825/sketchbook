@@ -981,11 +981,14 @@ $("fxMake").onclick = async () => {
 // @gradio/client@1은 모든 요청에 credentials:"include"를 붙이는데, HF Space 프록시가
 // CORS preflight에 Access-Control-Allow-Credentials를 주지 않아 브라우저가 연결을 막아요.
 // 그래서 Space의 REST API(/gradio_api/upload → /call → SSE)를 직접 부릅니다.
+// Space: zerogpu-aoti/wan2-2-fp8da-aoti-faster (Wan 2.2 I2V 14B · Lightning LoRA 4스텝, HF 공식 고정(pinned) Space)
 const AI = {
-  base: "https://kingnish-wan2-2-fast.hf.space",
+  base: "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",
   api: "/generate_video",
   prompt: "make this child's drawing come alive with gentle cartoon motion, keep the same drawing style and colors",
-  negative: "blurry, distorted, low quality, text, watermark, extra limbs"
+  negative: "blurry, distorted, low quality, text, watermark, extra limbs",
+  steps: 4,    // Lightning LoRA용 4스텝(1~30) — 가장 빠른 설정
+  seconds: 2   // 영상 길이(초) 0.5~5초 · 16fps — 2초면 짧고 빠르게 나와요
 };
 function aiHeaders(hf, json) {
   const h = {};
@@ -993,19 +996,19 @@ function aiHeaders(hf, json) {
   if (json) h["Content-Type"] = "application/json";
   return h;
 }
-function aiDims(bw, bh) {
-  // Space가 쓰는 자동 크기 공식: 720*1024 픽셀 안에서 원본 비율을 지키고 32의 배수로
-  try {
-    const area = 720 * 1024, ar = bh / bw;
-    const pick = v => Math.min(1024, Math.max(256, Math.floor(v / 32) * 32));
-    return [pick(Math.sqrt(area * ar)), pick(Math.sqrt(area / ar))];
-  } catch (e) { return [768, 544]; }
+function aiVideoUrl(v) {
+  // 결과 영상 주소를 찾아요. Gradio는 FileData({path, url})로, 예전엔 문자열·{video:{...}}로 줬어요.
+  if (!v) return "";
+  if (typeof v === "string") return /^https?:\/\//i.test(v) ? v : AI.base + "/gradio_api/file=" + v;
+  const c = v.video || v.video_file || v.file || v;
+  if (typeof c === "string") return /^https?:\/\//i.test(c) ? c : AI.base + "/gradio_api/file=" + c;
+  if (c && c.url) return c.url;
+  if (c && c.path) return AI.base + "/gradio_api/file=" + c.path;
+  return "";
 }
 async function aiAnimate(i, hf, st) {
   const imgBlob = await (await fetch(i.src)).blob();
   const fname = "drawing." + ((imgBlob.type.split("/")[1] || "png").replace("jpeg", "jpg"));
-  let dims = [768, 544];
-  try { const bmp = await createImageBitmap(imgBlob); dims = aiDims(bmp.width, bmp.height); if (bmp.close) bmp.close(); } catch (e) {}
   // 1) 그림 올리기
   const fd = new FormData();
   fd.append("files", new File([imgBlob], fname, { type: imgBlob.type || "image/png" }));
@@ -1013,11 +1016,12 @@ async function aiAnimate(i, hf, st) {
   if (!up.ok) throw new Error("HF_HTTP_" + up.status);
   const paths = await up.json();
   if (!paths || !paths[0]) throw new Error("그림을 올리지 못했어요");
-  st.textContent = "AI가 그림을 움직이는 중… 1~2분 걸릴 수 있어요. 이 창을 닫지 마세요.";
-  // 2) 영상 만들기 요청 (입력 순서: 그림, 설명, 높이, 너비, 제외할 것, 길이(초), guidance, 단계, seed, seed 무작위)
+  st.textContent = "AI가 그림을 움직이는 중… 30초~1분쯤 걸려요. 이 창을 닫지 마세요.";
+  // 2) 영상 만들기 요청 (입력 순서: 그림, 설명, 단계 수, 제외할 것, 길이(초), guidance, guidance2, seed, seed 무작위)
+  //    이 Space가 그림 크기는 알아서 맞춰 줘요.
   const body = { data: [
     { path: paths[0], orig_name: fname, meta: { _type: "gradio.FileData" } },
-    AI.prompt, dims[0], dims[1], AI.negative, 2, 0, 4, 42, true
+    AI.prompt, AI.steps, AI.negative, AI.seconds, 1, 1, 42, true
   ] };
   const cr = await fetch(AI.base + "/gradio_api/call" + AI.api, { method: "POST", headers: aiHeaders(hf, true), body: JSON.stringify(body) });
   if (!cr.ok) throw new Error("HF_HTTP_" + cr.status);
@@ -1042,14 +1046,12 @@ async function aiAnimate(i, hf, st) {
       }
       if (name === "complete") {
         let out = null; try { out = JSON.parse(data); } catch (e) {}
-        const v = Array.isArray(out) ? out[0] : out;
-        url = (v && ((v.video && v.video.url) || v.url)) || (typeof v === "string" ? v : "");
-        if (!url && v && v.video && v.video.path) url = AI.base + "/gradio_api/file=" + v.video.path;
+        url = aiVideoUrl(Array.isArray(out) ? out[0] : out);
       } else if (name === "error") {
         let d = data; try { d = JSON.parse(data); } catch (e) {}
         if (d && typeof d === "object") d = d.message || d.error || d.detail || d.title || "";
         err = String(d || "ZeroGPU");
-      } else if (name === "generating" || name === "process_starts") {
+      } else if (name === "generating" || name === "process_starts" || name === "progress") {
         st.textContent = "AI가 그림을 움직이는 중… 조금만 기다려 주세요. 이 창을 닫지 마세요.";
       }
       if (url || err) break;
@@ -1065,7 +1067,7 @@ async function aiAnimate(i, hf, st) {
 }
 function aiFailText(raw) {
   const m = String(raw || "");
-  if (/HF_LIMIT|quota|ZeroGPU|runs limit|한도|usage limit/i.test(m)) return "Hugging Face 무료 사용량을 다 썼거나 잠시 붐비고 있어요. 잠시 뒤에 다시 해보세요.";
+  if (/HF_LIMIT|quota|ZeroGPU|runs limit|exceeded|한도|usage limit/i.test(m)) return "Hugging Face 무료 사용량(하루 5분)을 다 썼거나 잠시 붐비고 있어요. 잠시 뒤에 다시 해보세요.";
   if (/HF_HTTP_(401|403)/.test(m)) return "Hugging Face 토큰이 틀렸거나 권한이 없어요. 설정에서 토큰을 다시 확인해 주세요.";
   if (/HF_HTTP_429/.test(m)) return "요청이 많아요. 잠시 뒤에 다시 해보세요.";
   if (/Failed to fetch|Load failed|NetworkError/i.test(m)) return "Hugging Face 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해보세요.";
