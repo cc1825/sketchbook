@@ -168,6 +168,9 @@
   .lb-date { color:var(--muted); font-size:.85rem; font-variant-numeric:tabular-nums; }
   .lb-nav { margin-left:auto; display:flex; align-items:center; gap:8px; }
   .lb-pos { color:var(--muted); font-size:.82rem; font-variant-numeric:tabular-nums; min-width:3.5em; text-align:center; }
+  .lb-delrow { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); justify-content:flex-end; }
+  .lb-delrow .btn-ghost { color:var(--muted); }
+  .lb-delrow .btn-ghost:hover:not(:disabled) { color:var(--ink); background:var(--mat); }
 
   dialog { width:calc(100% - 32px); max-width:440px; padding:22px; border:1px solid var(--line); border-radius:16px; background:var(--surface); color:var(--ink); }
   dialog::backdrop { background:rgba(8,13,19,.6); }
@@ -308,6 +311,7 @@
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12c2.5-6 4.5 6 7 0s4.5-6 7 0 2.5 3 4 0"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 4.5l1.7 4.6 4.6 1.7-4.6 1.7L11 17.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.5 15v4M16.5 17h4"/></symbol>
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8.5 5v14M15.5 5v14M4 9.5h4.5M4 14.5h4.5M15.5 9.5H20M15.5 14.5H20"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 10.5v5.5M14 10.5v5.5"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 18.5v-12M6.5 11.5L12 6l5.5 5.5"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5h3v13H8zM13 5.5h3v13h-3z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M14.5 9a4.2 4.2 0 0 1 0 6M17 6.8a7.4 7.4 0 0 1 0 10.4"/></symbol>
@@ -425,6 +429,10 @@
           <div class="segs" id="fxPick"></div>
           <div class="btnrow"><button id="fxCancel" class="btn btn-ghost btn-sm">취소</button><button id="fxMake" class="btn btn-primary btn-sm">이 움직임으로 붙이기</button></div>
         </div>
+      </div>
+      <div class="btnrow lb-delrow" id="lbDelRow">
+        <button id="lbDelAnim" class="btn btn-ghost btn-sm" hidden><svg class="ic"><use href="#i-trash"/></svg>이 영상 삭제</button>
+        <button id="lbDelImg" class="btn btn-ghost btn-sm" hidden><svg class="ic"><use href="#i-trash"/></svg>이 그림 삭제</button>
       </div>
       <p class="status" id="lbStatus" role="status"></p>
     </div>
@@ -678,14 +686,14 @@ async function load() {
           .map(f => { const k = f.path.lastIndexOf("/"); return { path: f.path, dir: f.path.slice(0, k), name: f.path.slice(k + 1) }; });
         files.forEach(f => {   // 음성: 이름@1.webm, 이름@2.m4a ...
           const m = f.name.match(/^(.*)@(\d+)\.(webm|m4a|mp3|ogg|wav|aac)$/i);
-          if (m) (voices[f.dir + "/" + m[1]] = voices[f.dir + "/" + m[1]] || []).push({ url: rawUrl(repo, f.path), n: +m[2] });
+          if (m) (voices[f.dir + "/" + m[1]] = voices[f.dir + "/" + m[1]] || []).push({ url: rawUrl(repo, f.path), n: +m[2], path: f.path });
         });
         files.filter(f => !f.name.includes("@") && /\.(mp4|webm|gif)$/i.test(f.name)).forEach(f => {
           const s = stemOf(f.name), m = s.match(/^(.*)~(\d+)$/), key = f.dir + "/" + (m ? m[1] : s);
-          (anims[key] = anims[key] || []).push({ url: rawUrl(repo, f.path), kind: /\.gif$/i.test(f.name) ? "gif" : "video", n: m ? +m[2] : 1 });
+          (anims[key] = anims[key] || []).push({ url: rawUrl(repo, f.path), kind: /\.gif$/i.test(f.name) ? "gif" : "video", n: m ? +m[2] : 1, path: f.path, name: f.name });
         });
         return files.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => ({
-          ...parse(f.name), src: rawUrl(repo, f.path), stem: stemOf(f.name), repo, folder, dir: f.dir,
+          ...parse(f.name), src: rawUrl(repo, f.path), stem: stemOf(f.name), repo, folder, dir: f.dir, path: f.path,
           key: f.path.slice(pre.length), tags: Array.isArray(tmap[f.path.slice(pre.length)]) ? tmap[f.path.slice(pre.length)] : [],
           memo: typeof mmap[f.path.slice(pre.length)] === "string" ? mmap[f.path.slice(pre.length)] : "",
           voices: (voices[f.dir + "/" + stemOf(f.name)] || []).sort((x, y) => x.n - y.n),
@@ -808,9 +816,11 @@ $("yearSel").onchange = e => { yearSel = e.target.value; render(); };
 $("animOnly").onchange = e => { animOnly = e.target.checked; render(); };
 $("toggleAll").onclick = () => { const all = groupKeys.every(k => openSet.has(k)); groupKeys.forEach(k => all ? openSet.delete(k) : openSet.add(k)); render(); };
 
-let curItem = null;
+let curItem = null, curAnimIdx = -1, lbBusy = false;
 function openLb(i, idx) {   // idx: -1 = 원본 그림, 0부터 = i.anims[idx]
-  curItem = i;
+  if (!i) return;
+  if (!(idx >= 0 && i.anims[idx])) idx = -1;
+  curItem = i; curAnimIdx = idx; lbBusy = false;
   resetFx();
   const v = $("lbvid"), im = $("lbimg"), a = idx >= 0 ? i.anims[idx] : null;
   v.pause(); v.hidden = true; im.hidden = false;
@@ -834,6 +844,9 @@ function openLb(i, idx) {   // idx: -1 = 원본 그림, 0부터 = i.anims[idx]
       tabs.appendChild(b);
     });
   }
+  $("lbDelAnim").hidden = idx < 0;
+  $("lbDelImg").hidden = idx >= 0;
+  $("lbDelAnim").disabled = false; $("lbDelImg").disabled = false;
   const wasOpen = $("lb").classList.contains("on");
   $("lb").classList.add("on"); document.body.style.overflow = "hidden";
   if (!wasOpen) $("lbClose").focus();
@@ -861,19 +874,20 @@ async function attachAnim(file) {
   const ext = file.type === "image/gif" ? "gif" : file.type === "video/webm" ? "webm" : "mp4";
   const n = Math.max(0, ...i.anims.map(a => a.n)) + 1;
   const name = n === 1 ? `${i.stem}.${ext}` : `${i.stem}~${n}.${ext}`;
+  const dir = i.dir || i.folder;
   if (DEMO) {
     i.anims.push({ url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n });
     render(); openLb(i, i.anims.length - 1); return;
   }
   st.textContent = "올리는 중…"; $("lbAttach").disabled = true;
   try {
-    const r = await fetch(`https://api.github.com/repos/${USER}/${i.repo}/contents/${i.dir || i.folder}/${encodeURIComponent(name)}`, {
+    const r = await fetch(`https://api.github.com/repos/${USER}/${i.repo}/contents/${dir}/${encodeURIComponent(name)}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${store.get(TOKEN_KEY)}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
       body: JSON.stringify({ message: `움직이는 짤 추가: ${name}`, content: await toB64(file), branch: BRANCH })
     });
     if (r.ok) {
-      i.anims.push({ url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n });
+      i.anims.push({ url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n, path: `${dir}/${name}`, name });
       render(); openLb(i, i.anims.length - 1);
     } else st.textContent = (r.status === 401 || r.status === 403) ? "토큰이 틀렸거나 권한이 없어요." : `올리지 못했어요 (오류 ${r.status}).`;
   } catch (err) {
@@ -914,7 +928,7 @@ function drawFx(ctx, img, W, H, fx, t) {
 function resetFx() {
   cancelAnimationFrame(fxRaf);
   $("fxCv").hidden = true; $("fxPanel").hidden = true;
-  $("lbMain").hidden = false; $("lbTabs").hidden = false;
+  $("lbMain").hidden = false; $("lbTabs").hidden = false; $("lbDelRow").hidden = false;
 }
 
 async function openFx() {
@@ -926,7 +940,7 @@ async function openFx() {
   const W = 600, H = Math.round(600 * img.naturalHeight / img.naturalWidth), cv = $("fxCv");
   cv.width = W; cv.height = H;
   $("lbimg").hidden = true; $("lbvid").pause(); $("lbvid").hidden = true; cv.hidden = false;
-  $("fxPanel").hidden = false; $("lbTabs").hidden = true; $("lbMain").hidden = true;
+  $("fxPanel").hidden = false; $("lbTabs").hidden = true; $("lbMain").hidden = true; $("lbDelRow").hidden = true;
   $("lbStatus").textContent = "";
   const x = cv.getContext("2d"), t0 = performance.now();
   cancelAnimationFrame(fxRaf);
@@ -995,6 +1009,20 @@ const AI = {
   steps: 4,    // Lightning LoRA용 4스텝(1~30) — 가장 빠른 설정
   seconds: 2   // 영상 길이(초) 0.5~5초 · 16fps — 2초면 짧고 빠르게 나와요
 };
+// 그림의 제목과 설명(글 메모)을 기본 규칙은 그대로 둔 채 뒤에 덧붙여요.
+function aiCleanText(s) {
+  return String(s || "").replace(/["“”'‘’]/g, " ").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function aiPromptFor(i, memoText) {   // 제목·설명을 합쳐 300자 안팎으로 자른 뒤 덧붙여요
+  let title = aiCleanText(i && i.title).slice(0, 120);
+  let memo = aiCleanText(memoText != null && String(memoText).trim() ? memoText : (i && i.memo) || "");
+  if (title.length + memo.length > 300) memo = memo.slice(0, Math.max(0, 300 - title.length)).trim();
+  if (!title && !memo) return AI.prompt;
+  const bits = [];
+  if (title) bits.push(`Title: "${title}".`);
+  if (memo) bits.push(`Description: "${memo}".`);
+  return `${AI.prompt} Subject & context — ${bits.join(" ")} Animate the drawn characters and objects to express this scene and mood, while strictly keeping the paper, pencil lines, handwriting, and camera completely still.`;
+}
 function aiHeaders(hf, json) {
   const h = {};
   if (hf) h["X-HF-Authorization"] = "Bearer " + hf;   // HF가 읽고 Space 코드에는 전달하지 않아요
@@ -1024,9 +1052,10 @@ async function aiAnimate(i, hf, st) {
   st.textContent = "AI가 그림을 움직이는 중… 30초~2분쯤 걸릴 수 있어요. 이 창을 닫지 마세요.";
   // 2) 영상 만들기 요청 (입력 순서: 그림, 설명, 단계 수, 제외할 것, 길이(초), guidance, guidance2, seed, seed 무작위)
   //    이 Space가 그림 크기는 알아서 맞춰 줘요.
+  const prompt = aiPromptFor(i, $("memoTxt").value);
   const body = { data: [
     { path: paths[0], orig_name: fname, meta: { _type: "gradio.FileData" } },
-    AI.prompt, AI.steps, AI.negative, AI.seconds, AI.guidance, AI.guidance2, 42, true
+    prompt, AI.steps, AI.negative, AI.seconds, AI.guidance, AI.guidance2, 42, true
   ] };
   const cr = await fetch(AI.base + "/gradio_api/call" + AI.api, { method: "POST", headers: aiHeaders(hf, true), body: JSON.stringify(body) });
   if (!cr.ok) throw new Error("HF_HTTP_" + cr.status);
@@ -1469,6 +1498,86 @@ $("memoSave").onclick = async () => {
   $("memoSave").disabled = false; render();
 };
 
+// ───────── 🗑 삭제 (움직이는 영상 하나 / 원본 그림과 연결된 것 모두) ─────────
+const ghAuth = () => ({ Authorization: `Bearer ${store.get(TOKEN_KEY)}`, Accept: "application/vnd.github+json" });
+const ghContents = (repo, path) => `https://api.github.com/repos/${USER}/${repo}/contents/${String(path).split("/").map(encodeURIComponent).join("/")}`;
+async function ghDeleteFile(repo, path, message) {   // 지워졌으면 true (이미 없어도 true)
+  if (!path) return false;
+  const url = ghContents(repo, path);
+  try {
+    for (let n = 0; n < 2; n++) {
+      const g = await fetch(`${url}?ref=${BRANCH}&_=${Date.now()}`, { headers: ghAuth() });
+      if (g.status === 404) return true;
+      if (!g.ok) return false;
+      const j = await g.json();
+      const r = await fetch(url, {
+        method: "DELETE", headers: { ...ghAuth(), "Content-Type": "application/json" },
+        body: JSON.stringify({ message, sha: j.sha, branch: BRANCH })
+      });
+      if (r.ok) return true;
+      if (r.status !== 409) return false;   // 그 사이 바뀌었으면 최신 sha로 한 번 더
+    }
+  } catch (e) {}
+  return false;
+}
+function animFileName(i, a) {
+  if (a.name) return a.name;
+  const ext = a.kind === "gif" ? "gif" : /\.webm$/i.test(a.path || "") ? "webm" : "mp4";
+  return a.n > 1 ? `${i.stem}~${a.n}.${ext}` : `${i.stem}.${ext}`;
+}
+async function deleteAnim() {
+  const i = curItem, k = curAnimIdx;
+  if (!i || k < 0 || !i.anims[k] || lbBusy) return;
+  if (!confirm("이 움직이는 영상을 삭제할까요?")) return;
+  if (needToken()) return;
+  const st = $("lbStatus"), a = i.anims[k];
+  if (!DEMO) {
+    const name = animFileName(i, a), path = a.path || `${i.dir || i.folder}/${name}`;
+    lbBusy = true; $("lbDelAnim").disabled = true; st.textContent = "삭제하는 중…";
+    const ok = await ghDeleteFile(i.repo, path, `Delete animation: ${name}`);
+    lbBusy = false; $("lbDelAnim").disabled = false;
+    if (!ok) { st.textContent = "영상을 삭제하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요."; return; }
+  }
+  i.anims.splice(k, 1);
+  render();
+  openLb(i, i.anims.length ? Math.min(k, i.anims.length - 1) : -1);
+  $("lbStatus").textContent = "영상을 삭제했어요.";
+}
+$("lbDelAnim").onclick = deleteAnim;
+async function deleteImage() {
+  const i = curItem;
+  if (!i || curAnimIdx !== -1 || lbBusy) return;
+  if (!confirm("이 그림과 연결된 영상·메모를 모두 삭제할까요?")) return;
+  if (needToken()) return;
+  const st = $("lbStatus");
+  let partial = false;
+  if (!DEMO) {
+    lbBusy = true; $("lbDelImg").disabled = true; st.textContent = "삭제하는 중…";
+    for (const a of [...i.anims]) {   // 연결된 움직이는 짤
+      const name = animFileName(i, a), path = a.path || `${i.dir || i.folder}/${name}`;
+      if (!(await ghDeleteFile(i.repo, path, `Delete animation: ${name}`))) partial = true;
+    }
+    for (const v of [...i.voices]) {   // 목소리 메모
+      if (v.path && !(await ghDeleteFile(i.repo, v.path, `Delete voice: ${v.path.split("/").pop()}`))) partial = true;
+    }
+    if (!(await saveMap(i, "tags.json", null, `그림 삭제: ${i.title}`))) partial = true;
+    if (!(await saveMap(i, "memos.json", null, `그림 삭제: ${i.title}`))) partial = true;
+    const imgPath = i.path || `${i.folder}/${i.key}`;
+    const ok = await ghDeleteFile(i.repo, imgPath, `Delete drawing: ${imgPath.split("/").pop()}`);
+    lbBusy = false; $("lbDelImg").disabled = false;
+    if (!ok) { st.textContent = "그림을 삭제하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요."; return; }
+  }
+  const pos = viewList.indexOf(i);
+  ALL = ALL.filter(x => x !== i);
+  render();
+  const next = viewList.length ? viewList[pos < 0 ? 0 : Math.min(pos, viewList.length - 1)] : null;
+  if (next) {
+    openLb(next, next.anims.length ? 0 : -1);
+    $("lbStatus").textContent = "그림을 삭제했어요." + (partial ? " 연결된 일부 파일은 지우지 못했어요." : "");
+  } else closeLb();
+}
+$("lbDelImg").onclick = deleteImage;
+
 function drawVoices() {
   const i = curItem, box = $("voiceList"); box.innerHTML = "";
   if (!i) return;
@@ -1486,15 +1595,16 @@ async function uploadVoice(blob, fname) {
   const i = curItem, st = $("lbStatus"); if (!i || !blob) return false;
   if (blob.size > 10 * 1024 * 1024) { st.textContent = "음성이 너무 커요 (10MB 이하로 올려주세요)."; return false; }
   const ext = audioExt(blob.type, fname), n = Math.max(0, ...i.voices.map(v => v.n)) + 1, name = `${i.stem}@${n}.${ext}`;
+  const dir = i.dir || i.folder;
   if (DEMO) { i.voices.push({ url: URL.createObjectURL(blob), n }); drawVoices(); render(); st.textContent = "붙였어요."; return true; }
   st.textContent = "올리는 중…";
   try {
-    const r = await fetch(`https://api.github.com/repos/${USER}/${i.repo}/contents/${i.dir || i.folder}/${encodeURIComponent(name)}`, {
+    const r = await fetch(`https://api.github.com/repos/${USER}/${i.repo}/contents/${dir}/${encodeURIComponent(name)}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${store.get(TOKEN_KEY)}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
       body: JSON.stringify({ message: `목소리 추가: ${name}`, content: await toB64(blob), branch: BRANCH })
     });
-    if (r.ok) { i.voices.push({ url: URL.createObjectURL(blob), n }); drawVoices(); render(); st.textContent = "붙였어요."; return true; }
+    if (r.ok) { i.voices.push({ url: URL.createObjectURL(blob), n, path: `${dir}/${name}` }); drawVoices(); render(); st.textContent = "붙였어요."; return true; }
     st.textContent = (r.status === 401 || r.status === 403) ? "토큰이 틀렸거나 권한이 없어요." : `올리지 못했어요 (오류 ${r.status}).`;
   } catch (e) { st.textContent = "인터넷 연결을 확인하고 다시 시도해 주세요."; }
   return false;
