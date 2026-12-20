@@ -985,8 +985,13 @@ $("fxMake").onclick = async () => {
 const AI = {
   base: "https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space",
   api: "/generate_video",
-  prompt: "make this child's drawing come alive with gentle cartoon motion, keep the same drawing style and colors",
-  negative: "blurry, distorted, low quality, text, watermark, extra limbs",
+  // 프롬프트는 "이 그림이 살아 움직인다"고 쓰지 않고 "그림 속 대상만 움직인다"로 씁니다.
+  // "child's drawing come alive" 같은 표현은 Wan 2.2가 종이 위에 손으로 그리는 장면(손·연필)을 만들게 해요.
+  // (2026-12-20 같은 Space 웹 UI에서 실제 스케치로 검증: guidance 1/1·4스텝·2초에서 손·연필 없이 그림 속 인물만 움직임)
+  prompt: "Flat 2D hand-drawn illustration on white paper. Only the illustrated characters and objects inside the picture move, like a lively 2D animated storybook: the drawn characters blink, smile, nod their heads, wave and sway softly in place, and small objects bounce gently. The pencil lines, colors and handwriting stay exactly the same, the paper stays still and flat. Fixed static camera, straight-on view.",
+  negative: "hand, hands, fingers, palm, arm, wrist, person holding pencil, pencil, pen, crayon, marker, paintbrush, stylus, eraser, drawing hand, holding pen, sketching, drawing process, time-lapse, artist, real human, photo of hands, blurry, distorted, low quality, watermark, extra limbs, morphing, camera movement, zoom",
+  guidance: 1, // Lightning LoRA 기본값(1이면 CFG 꺼짐). 2로 올리면 과노출이 생겨서 1 유지 — negative는 Space에 함께 보내는 안전장치
+  guidance2: 1,
   steps: 4,    // Lightning LoRA용 4스텝(1~30) — 가장 빠른 설정
   seconds: 2   // 영상 길이(초) 0.5~5초 · 16fps — 2초면 짧고 빠르게 나와요
 };
@@ -1021,7 +1026,7 @@ async function aiAnimate(i, hf, st) {
   //    이 Space가 그림 크기는 알아서 맞춰 줘요.
   const body = { data: [
     { path: paths[0], orig_name: fname, meta: { _type: "gradio.FileData" } },
-    AI.prompt, AI.steps, AI.negative, AI.seconds, 1, 1, 42, true
+    AI.prompt, AI.steps, AI.negative, AI.seconds, AI.guidance, AI.guidance2, 42, true
   ] };
   const cr = await fetch(AI.base + "/gradio_api/call" + AI.api, { method: "POST", headers: aiHeaders(hf, true), body: JSON.stringify(body) });
   if (!cr.ok) throw new Error("HF_HTTP_" + cr.status);
