@@ -589,6 +589,9 @@ const UP = REPOS[0];
 const TOKEN_KEY = "gh_upload_token";
 const HF_KEY = "hf_token";
 const failed = [];
+let loadLimit = false;      // 불러오기가 403·429(조회 한도 초과·권한 부족)로 실패했어요
+let loadAuth = false;       // 토큰과 익명 요청 모두 401(인증 실패)
+let tokenExpired = false;   // 저장된 토큰이 401이라 익명으로 다시 불러왔어요
 let ALL = [];
 
 // ───────── 갤러리 ─────────
@@ -670,12 +673,22 @@ const openSet = new Set();            // 펼쳐 둔 달
 const truncated = [];
 let q = "", yearSel = "", animOnly = false, chipSel = "";
 
+// GitHub 읽기 요청: 토큰이 저장되어 있으면 함께 보내고, 토큰이 만료·오류(401)면 토큰 없이 한 번 더 시도해요
+async function ghRead(url, accept = "application/vnd.github+json") {
+  const tok = store.get(TOKEN_KEY);
+  const go = t => fetch(url, { headers: t ? { Authorization: "Bearer " + t, Accept: accept } : { Accept: accept } });
+  let r = await go(tok);
+  if (r.status === 401 && tok) { tokenExpired = true; r = await go(null); }
+  return r;
+}
+
 async function load() {
   if (DEMO) { ALL = demoItems(); startView(); return; }
+  loadLimit = false; loadAuth = false; tokenExpired = false;
   const lists = await Promise.all(REPOS.map(({ repo, folder }) =>
     // 하위 폴더까지 한 번에 읽어요 (폴더 하나에 파일 1000개까지만 보이는 제한이 없어요)
-    fetch(`https://api.github.com/repos/${USER}/${repo}/git/trees/${BRANCH}?recursive=1&_=${Date.now()}`)
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    ghRead(`https://api.github.com/repos/${USER}/${repo}/git/trees/${BRANCH}?recursive=1&_=${Date.now()}`)
+      .then(r => { if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return r.json(); })
       .then(async j => {
         if (j.truncated) truncated.push(repo);
         const pre = folder + "/", anims = {};
@@ -700,7 +713,13 @@ async function load() {
           anims: (anims[f.dir + "/" + stemOf(f.name)] || []).sort((x, y) => x.n - y.n)
         }));
       })
-      .catch(() => { failed.push(repo); return []; })
+      .catch(err => {
+        failed.push(repo);
+        const st = err && err.status;
+        if (st === 403 || st === 429) loadLimit = true;
+        else if (st === 401) loadAuth = true;
+        return [];
+      })
   ));
   ALL = lists.flat();
   startView();
@@ -797,7 +816,11 @@ function render() {
   fillChips($("chips2"), pick(true, 1, 13));
 
   const notes = []; if (warn) notes.push(warn);
-  if (failed.length) notes.push(`저장소를 불러오지 못했어요: ${failed.join(", ")} (저장소 이름과 공개 여부를 확인해 주세요. 처음이라면 첫 그림을 올린 뒤 다시 열어보세요.)`);
+  if (loadLimit) notes.push(`GitHub 조회 한도를 넘겼거나 토큰 권한이 부족해요. 설정에서 GitHub 토큰을 확인하거나 잠시 뒤 다시 열어보세요.${failed.length ? ` (${failed.join(", ")})` : ""}`);
+  else if (failed.length) notes.push(loadAuth
+    ? `GitHub 토큰이 만료됐거나 권한이 없어요. 설정에서 토큰을 다시 확인해 주세요. (${failed.join(", ")})`
+    : `저장소를 불러오지 못했어요: ${failed.join(", ")} (저장소 이름과 공개 여부를 확인해 주세요. 처음이라면 첫 그림을 올린 뒤 다시 열어보세요.)`);
+  if (tokenExpired) notes.push("저장된 GitHub 토큰이 만료된 것 같아요. 지금은 토큰 없이 불러왔어요. 새 그림을 올리려면 설정에서 토큰을 다시 넣어 주세요.");
   if (truncated.length) notes.push(`${truncated.join(", ")}: 파일이 너무 많아 일부만 보여요. 저장소를 나눠 주세요.`);
   if (!ALL.length && !failed.length) notes.push("아직 그림이 없어요. 위의 ‘그림 찍기’ 버튼으로 첫 그림을 올려보세요.");
   else if (ALL.length && !list.length) notes.push("조건에 맞는 그림이 없어요. 검색어나 필터를 바꿔보세요.");
@@ -1427,8 +1450,8 @@ const cleanTag = s => s.replace(/[\s#,"'\\\/]/g, "").slice(0, 12);
 
 async function fetchTags(repo, folder, file = "tags.json") {
   try {
-    const r = await fetch(`https://api.github.com/repos/${USER}/${repo}/contents/${folder}/${file}?ref=${BRANCH}&_=${Date.now()}`,
-      { headers: { Accept: "application/vnd.github.raw+json" } });
+    const r = await ghRead(`https://api.github.com/repos/${USER}/${repo}/contents/${folder}/${file}?ref=${BRANCH}&_=${Date.now()}`, "application/vnd.github.raw+json");
+    if (r.status === 403 || r.status === 429) loadLimit = true;
     return r.ok ? await r.json() : {};
   } catch (e) { return {}; }
 }
