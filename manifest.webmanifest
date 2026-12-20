@@ -1,0 +1,15 @@
+{
+  "name": "스케치모음집",
+  "short_name": "스케치모음집",
+  "description": "아이 그림을 모아 달별로 전시 벽처럼 보여 주는 우리 아이 그림 갤러리.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f8",
+  "theme_color": "#1d6fa5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
