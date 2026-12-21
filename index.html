@@ -789,13 +789,17 @@ async function load() {
         const imgFiles = files.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name));
         const byPath = new Map(imgFiles.map(f => [f.path, f]));
         const claimed = new Set(), items = [];
-        const addItem = (key, ordered, isPost) => {
+        const addItem = (key, ordered, isPost, entry) => {
           const rep = byPath.get(ordered[0]); if (!rep) return;
           const keyName = key.split("/").pop(), stem = stemOf(keyName);
           const nameForParse = isPost ? keyName.replace(/-\d+(\.[^.]+)$/, "$1") : rep.name;
+          const parsed = parse(nameForParse);
+          // posts.json 항목에 제목·날짜가 적혀 있으면 그 값을 써요(파일 이름이 -숫자로 끝나는 예전 낱장을 편집한 경우 등)
+          const title = entry && typeof entry.title === "string" && entry.title ? entry.title : parsed.title;
+          const date = entry && typeof entry.date === "string" && /^\d{4}-\d{2}(-\d{2})?$/.test(entry.date) ? entry.date : parsed.date;
           const list = ordered.map(p => ({ path: p, src: rawUrl(repo, p) }));
           items.push({
-            ...parse(nameForParse), src: list[0].src, image: ordered[0], images: list, stem, repo, folder, dir: rep.dir, path: ordered[0],
+            date, title, src: list[0].src, image: ordered[0], images: list, stem, repo, folder, dir: rep.dir, path: ordered[0],
             key, isPost, tags: Array.isArray(tmap[key]) ? tmap[key] : [],
             memo: typeof mmap[key] === "string" ? mmap[key] : "",
             voices: (voices[rep.dir + "/" + stem] || []).sort((x, y) => x.n - y.n),
@@ -807,7 +811,7 @@ async function load() {
           const rawList = e && Array.isArray(e.images) ? e.images : (e && e.image ? [e.image] : []);
           const ordered = [];
           rawList.forEach(p => { p = String(p); if (byPath.has(p) && !claimed.has(p) && !ordered.includes(p)) { ordered.push(p); claimed.add(p); } });
-          if (ordered.length) addItem(key, ordered, true);
+          if (ordered.length) addItem(key, ordered, true, e);
         });
         imgFiles.forEach(f => { if (!claimed.has(f.path)) addItem(f.path.slice(pre.length), [f.path], false); });
         return items;
@@ -1928,6 +1932,8 @@ async function saveEdit() {
       newPaths.push(q); finalPaths.push(q); if (p.url) newUrl[q] = p.url;
     }
     const entry = { image: finalPaths[0], images: finalPaths };
+    // 파일 이름으로 제목을 다시 읽었을 때 달라지는 경우(예: 예전 낱장 이름이 -숫자로 끝남)에는 제목·날짜도 함께 적어 둬요
+    if (parse(String(i.key.split("/").pop()).replace(/-\d+(\.[^.]+)$/, "$1")).title !== i.title) { entry.title = i.title; entry.date = i.date; }
     if (!(await saveMap(i, "posts.json", entry, `시리즈 수정: ${i.title}`))) {
       for (const x of newPaths) await ghDeleteFile(i.repo, x, `Rollback: ${x.split("/").pop()}`);
       st.textContent = "변경을 저장하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요."; $("upBtn").disabled = false; lbBusy = false; return;
