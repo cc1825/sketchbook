@@ -301,6 +301,45 @@
     .thx-zoom img { max-height:46vh; }
     #thxMemo { max-height:10vh; }
   }
+  /* ───────── 📚 시리즈(한 게시물에 여러 장) ───────── */
+  .badge.s { top:auto; bottom:8px; right:8px; }
+  .lb-stage { position:relative; }
+  .lb-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:rgba(12,20,28,.55); color:#fff; border:1px solid rgba(255,255,255,.18); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); transition:background-color .15s; }
+  .lb-arrow:hover:not(:disabled) { background:rgba(12,20,28,.8); }
+  .lb-arrow.l { left:6px; } .lb-arrow.r { right:6px; }
+  .lb-arrow .ic { width:22px; height:22px; }
+  .lb-photobar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
+  .lb-series { flex:1 1 280px; min-width:0; display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:12px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12); }
+  .lb-imgpos { flex:none; min-width:2.8em; text-align:center; color:#d7e6f2; font-size:.82rem; font-variant-numeric:tabular-nums; }
+  .lb-thumbs { display:flex; gap:6px; flex:1 1 auto; min-width:0; overflow-x:auto; padding:2px; }
+  .lb-thumb { flex:none; width:40px; aspect-ratio:210/297; padding:0; border-radius:6px; overflow:hidden; border:2px solid transparent; background:#fff; opacity:.62; }
+  .lb-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
+  .lb-thumb.on { border-color:#69bdf2; opacity:1; }
+  .lb-stackbtn { flex:none; height:32px; padding:0 10px; border-radius:8px; background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.16); font-size:.8rem; white-space:nowrap; }
+  .lb-stackbtn:hover { background:rgba(255,255,255,.2); }
+  .lb-actions { display:flex; gap:6px; flex:none; margin-left:auto; }
+  .lb-actions .btn { background:rgba(255,255,255,.1); color:#fff; border-color:rgba(255,255,255,.16); }
+  .lb-actions .btn:hover:not(:disabled) { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.3); }
+  .lb-stack { display:grid; gap:16px; margin-top:14px; }
+  .lb-stack figure { position:relative; margin:0; border-radius:4px; overflow:hidden; background:#fff; cursor:pointer; }
+  .lb-stack img { display:block; width:100%; height:auto; }
+  .lb-stack .lb-stack-n { position:absolute; top:8px; left:8px; height:24px; padding:0 9px; display:inline-flex; align-items:center; border-radius:999px; background:rgba(12,20,28,.78); color:#fff; font-size:.74rem; font-weight:500; font-variant-numeric:tabular-nums; }
+  .stage #draftImg { display:block; max-width:100%; max-height:62vh; width:auto; height:auto; border-radius:3px; box-shadow:0 2px 14px var(--shadow-hi); background:#fff; }
+  .upstrip { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 8px; }
+  .upi { position:relative; flex:0 0 auto; width:84px; aspect-ratio:210/297; border-radius:10px; border:2px solid var(--line); background:var(--mat); overflow:hidden; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+  .upi.on { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .upi img { display:block; width:100%; height:100%; object-fit:contain; background:#fff; pointer-events:none; }
+  .upn { position:absolute; top:4px; left:4px; width:20px; height:20px; display:grid; place-items:center; border-radius:50%; background:rgba(12,20,28,.78); color:#fff; font-size:.7rem; font-weight:500; font-variant-numeric:tabular-nums; pointer-events:none; }
+  .upi.on .upn { background:var(--accent); }
+  .uptools { position:absolute; left:0; right:0; bottom:0; display:flex; justify-content:center; gap:2px; padding:12px 2px 3px; background:linear-gradient(transparent, rgba(8,13,19,.7)); }
+  .uptools button { width:24px; height:24px; display:grid; place-items:center; border-radius:6px; background:rgba(255,255,255,.94); color:#17212b; }
+  .uptools button:disabled { opacity:.38; }
+  .uptools .ic { width:13px; height:13px; }
+  @media (max-width:560px) {
+    .lb-actions { margin-left:0; }
+    .lb-series { flex:1 1 100%; }
+    .upi { width:78px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -309,6 +348,7 @@
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h8M17 8h3M4 16h3M12 16h8"/><circle cx="14.5" cy="8" r="2.3"/><circle cx="9.5" cy="16" r="2.3"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.4-4.4"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l4-1L18.8 8.2l-3-3L5.5 15.5zM14.2 6.8l3 3"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></symbol>
@@ -357,7 +397,7 @@
 <section id="editor" class="panel" hidden>
   <ol class="steps"><li class="on"><b>1</b>모서리 맞추기</li><li><b>2</b>확인하고 올리기</li></ol>
   <h2>종이 모서리를 맞춰 주세요</h2>
-  <p class="hint">빨간 점 4개를 끌어서 종이 네 모서리에 맞추면 기울기와 바깥 여백이 정리돼요.</p>
+  <p class="hint" id="editorHint">빨간 점 4개를 끌어서 종이 네 모서리에 맞추면 기울기와 바깥 여백이 정리돼요.</p>
   <div class="stage"><canvas id="cropCv"></canvas></div>
   <div class="footer">
     <button id="cancelBtn" class="btn btn-ghost">취소</button>
@@ -369,17 +409,25 @@
 </section>
 
 <section id="result" class="panel" hidden>
-  <ol class="steps"><li><b>1</b>모서리 맞추기</li><li class="on"><b>2</b>확인하고 올리기</li></ol>
-  <h2>이 그림을 올릴까요?</h2>
-  <p class="hint">날짜와 제목을 확인하세요. 제목에 같은 단어를 쓰면 나중에 묶어 보기 쉬워요.</p>
-  <div class="stage"><canvas id="outCv"></canvas></div>
-  <label class="check"><input type="checkbox" id="shadow" checked><span>그림자 정리<em>그림이 흐려지면 끄세요</em></span></label>
+  <ol class="steps" id="upSteps"><li><b>1</b>모서리 맞추기</li><li class="on"><b>2</b>확인하고 올리기</li></ol>
+  <h2 id="resultTitle">이 그림을 올릴까요?</h2>
+  <p class="hint" id="resultHint">날짜와 제목을 확인하세요. 제목에 같은 단어를 쓰면 나중에 묶어 보기 쉬워요.</p>
+  <div class="stage"><canvas id="outCv"></canvas><img id="draftImg" alt="" hidden></div>
+  <label class="check" id="shadowLabel"><input type="checkbox" id="shadow" checked><span>그림자 정리<em>그림이 흐려지면 끄세요</em></span></label>
   <p class="status" id="sizeinfo"></p>
-  <div class="form">
+  <div class="sec" id="upPhotosSec">
+    <div class="seclabel">사진<em id="upCount"></em></div>
+    <div class="upstrip" id="upStrip"></div>
+    <div class="btnrow">
+      <button id="addMoreBtn" type="button" class="btn btn-quiet btn-sm"><svg class="ic"><use href="#i-image"/></svg>+ 사진 추가</button>
+      <button id="camMoreBtn" type="button" class="btn btn-quiet btn-sm"><svg class="ic"><use href="#i-camera"/></svg>📷 더 찍기</button>
+    </div>
+  </div>
+  <div class="form" id="resultForm">
     <label class="fld"><span>날짜</span><input type="date" id="date"></label>
     <label class="fld"><span>제목</span><input id="title" placeholder="예: 포켓몬" maxlength="30"></label>
   </div>
-  <div class="sec">
+  <div class="sec" id="tagSec">
     <div class="seclabel">태그<em>자동으로 달았어요. 누르면 지워져요</em></div>
     <div class="tagline"><div class="chips" id="upTags"></div><input id="tagAdd" placeholder="태그 추가" maxlength="12" aria-label="태그 추가"><button id="tagAddBtn" class="btn btn-quiet btn-sm">추가</button></div>
     <label class="check" id="aiTagLabel"><input type="checkbox" id="aiTag"><span>그림 속 주제도 자동 인식<em>처음 한 번만 큰 파일을 내려받아요</em></span></label>
@@ -387,6 +435,7 @@
   </div>
   <div class="footer">
     <button id="backBtn" class="btn btn-ghost"><svg class="ic"><use href="#i-chev-left"/></svg>다시 자르기</button>
+    <button id="resultCloseBtn" class="btn btn-ghost" hidden>닫기</button>
     <div class="end"><button id="upBtn" class="btn btn-primary"><svg class="ic"><use href="#i-up"/></svg>저장소에 올리기</button></div>
   </div>
   <p class="status" id="status"></p>
@@ -395,7 +444,22 @@
 <div id="lb" role="dialog" aria-modal="true" aria-label="그림 크게 보기">
   <button id="lbClose" class="icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
   <div class="lb-in">
-    <div class="lb-stage"><img id="lbimg" alt=""><video id="lbvid" loop muted autoplay playsinline controls hidden></video><canvas id="fxCv" hidden></canvas></div>
+    <div class="lb-stage" id="lbStage"><img id="lbimg" alt=""><video id="lbvid" loop muted autoplay playsinline controls hidden></video><canvas id="fxCv" hidden></canvas>
+      <button id="lbImgPrev" type="button" class="lb-arrow l" aria-label="이전 사진" hidden><svg class="ic"><use href="#i-chev-left"/></svg></button>
+      <button id="lbImgNext" type="button" class="lb-arrow r" aria-label="다음 사진" hidden><svg class="ic"><use href="#i-chev-right"/></svg></button>
+    </div>
+    <div class="lb-stack" id="lbStack" hidden></div>
+    <div class="lb-photobar" id="lbPhotobar" hidden>
+      <div class="lb-series" id="lbSeries" hidden>
+        <span class="lb-imgpos" id="lbImgPos" aria-live="polite"></span>
+        <div class="lb-thumbs" id="lbThumbs" role="tablist" aria-label="시리즈 사진 고르기"></div>
+        <button id="lbStackBtn" type="button" class="lb-stackbtn" aria-pressed="false">전체 펼쳐 보기</button>
+      </div>
+      <div class="lb-actions">
+        <button id="lbSaveImg" type="button" class="btn btn-sm"><svg class="ic"><use href="#i-up"/></svg>사진 저장</button>
+        <button id="lbShare" type="button" class="btn btn-sm">공유</button>
+      </div>
+    </div>
     <div class="lb-panel">
       <div class="lb-head">
         <h2 class="lb-title" id="lbTitle"></h2>
@@ -438,6 +502,7 @@
         </div>
       </div>
       <div class="btnrow lb-delrow" id="lbDelRow">
+        <button id="lbEdit" class="btn btn-ghost btn-sm" hidden><svg class="ic"><use href="#i-edit"/></svg>사진 편집</button>
         <button id="lbDelAnim" class="btn btn-ghost btn-sm" hidden><svg class="ic"><use href="#i-trash"/></svg>이 영상 삭제</button>
         <button id="lbDelImg" class="btn btn-ghost btn-sm" hidden><svg class="ic"><use href="#i-trash"/></svg>이 그림 삭제</button>
       </div>
@@ -539,7 +604,7 @@
     <div class="thx-stage">
       <figure class="thx-fig" id="thxFig"><div class="thx-zoom"><img id="thxImg" alt="" draggable="false"></div></figure>
       <div class="thx-cap" id="thxCap">
-        <div class="thx-capmeta"><span id="thxDate"></span><span id="thxAge"></span></div>
+        <div class="thx-capmeta"><span id="thxDate"></span><span id="thxAge"></span><span id="thxSeries" hidden></span></div>
         <h2 id="thxTitle"></h2>
         <p id="thxMemo"></p>
         <p class="thx-voice" id="thxVoice" hidden><svg class="ic"><use href="#i-mic"/></svg><span id="thxVoiceTxt"></span></p>
@@ -571,7 +636,7 @@
 </dialog>
 
 <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
-<input type="file" id="filePick" accept="image/*" hidden>
+<input type="file" id="filePick" accept="image/*" multiple hidden>
 
 <script>
 // ▼ 여기만 본인 정보로 바꾸세요 ▼
@@ -660,6 +725,9 @@ const rawUrl = (repo, path) => `https://raw.githubusercontent.com/${USER}/${repo
 const stemOf = n => n.replace(/\.[^.]+$/, "");
 const monthKey = i => i.date.slice(0, 7) || "none";
 const monthLabel = k => /^\d{4}-\d{2}$/.test(k) ? `${k.slice(0, 4)}년 ${+k.slice(5)}월` : "날짜 없음";
+// 📚 시리즈: 한 게시물의 사진 목록(순서대로). 예전 낱장 게시물(src만 있는 데이터)도 그대로 읽혀요.
+const imgsOf = i => (i && Array.isArray(i.images) && i.images.length ? i.images : (i && i.src ? [{ path: i.path || "", src: i.src }] : []));
+const titleBadge = i => imgsOf(i).length > 1 ? `${i.title} · 사진 ${imgsOf(i).length}장` : i.title;
 const BIRTH_KEY = "child_birth";
 const birth = () => store.get(BIRTH_KEY) || (DEMO ? "2017-05-20" : "");
 function ageAt(date) {   // "2026-12-10" 또는 "2026-12"
@@ -700,7 +768,11 @@ async function load() {
         if (j.truncated) truncated.push(repo);
         const pre = folder + "/", anims = {};
         const has = n => j.tree.some(f => f.path === folder + "/" + n);
-        const [tmap, mmap] = await Promise.all([has("tags.json") ? fetchTags(repo, folder) : {}, has("memos.json") ? fetchTags(repo, folder, "memos.json") : {}]);
+        const [tmap, mmap, pmap] = await Promise.all([
+          has("tags.json") ? fetchTags(repo, folder) : {},
+          has("memos.json") ? fetchTags(repo, folder, "memos.json") : {},
+          has("posts.json") ? fetchTags(repo, folder, "posts.json") : {}
+        ]);
         const voices = {};
         const files = j.tree.filter(f => f.type === "blob" && f.path.startsWith(pre))
           .map(f => { const k = f.path.lastIndexOf("/"); return { path: f.path, dir: f.path.slice(0, k), name: f.path.slice(k + 1) }; });
@@ -712,13 +784,33 @@ async function load() {
           const s = stemOf(f.name), m = s.match(/^(.*)~(\d+)$/), key = f.dir + "/" + (m ? m[1] : s);
           (anims[key] = anims[key] || []).push({ url: rawUrl(repo, f.path), kind: /\.gif$/i.test(f.name) ? "gif" : "video", n: m ? +m[2] : 1, path: f.path, name: f.name });
         });
-        return files.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name)).map(f => ({
-          ...parse(f.name), src: rawUrl(repo, f.path), stem: stemOf(f.name), repo, folder, dir: f.dir, path: f.path,
-          key: f.path.slice(pre.length), tags: Array.isArray(tmap[f.path.slice(pre.length)]) ? tmap[f.path.slice(pre.length)] : [],
-          memo: typeof mmap[f.path.slice(pre.length)] === "string" ? mmap[f.path.slice(pre.length)] : "",
-          voices: (voices[f.dir + "/" + stemOf(f.name)] || []).sort((x, y) => x.n - y.n),
-          anims: (anims[f.dir + "/" + stemOf(f.name)] || []).sort((x, y) => x.n - y.n)
-        }));
+        // 그림: posts.json의 시리즈 항목(images 배열)으로 묶고, 나머지는 낱장 게시물로 읽어요.
+        // posts.json 예: {"2026-12/2026-12-21_공룡-1.jpg": {"image": "images/2026-12/2026-12-21_공룡-1.jpg", "images": ["images/...-1.jpg", "images/...-2.jpg"]}}
+        const imgFiles = files.filter(f => /\.(jpe?g|png|webp)$/i.test(f.name));
+        const byPath = new Map(imgFiles.map(f => [f.path, f]));
+        const claimed = new Set(), items = [];
+        const addItem = (key, ordered, isPost) => {
+          const rep = byPath.get(ordered[0]); if (!rep) return;
+          const keyName = key.split("/").pop(), stem = stemOf(keyName);
+          const nameForParse = isPost ? keyName.replace(/-\d+(\.[^.]+)$/, "$1") : rep.name;
+          const list = ordered.map(p => ({ path: p, src: rawUrl(repo, p) }));
+          items.push({
+            ...parse(nameForParse), src: list[0].src, image: ordered[0], images: list, stem, repo, folder, dir: rep.dir, path: ordered[0],
+            key, isPost, tags: Array.isArray(tmap[key]) ? tmap[key] : [],
+            memo: typeof mmap[key] === "string" ? mmap[key] : "",
+            voices: (voices[rep.dir + "/" + stem] || []).sort((x, y) => x.n - y.n),
+            anims: (anims[rep.dir + "/" + stem] || []).sort((x, y) => x.n - y.n)
+          });
+        };
+        Object.keys(pmap || {}).forEach(key => {
+          const e = pmap[key];
+          const rawList = e && Array.isArray(e.images) ? e.images : (e && e.image ? [e.image] : []);
+          const ordered = [];
+          rawList.forEach(p => { p = String(p); if (byPath.has(p) && !claimed.has(p) && !ordered.includes(p)) { ordered.push(p); claimed.add(p); } });
+          if (ordered.length) addItem(key, ordered, true);
+        });
+        imgFiles.forEach(f => { if (!claimed.has(f.path)) addItem(f.path.slice(pre.length), [f.path], false); });
+        return items;
       })
       .catch(err => {
         failed.push(repo);
@@ -750,7 +842,8 @@ let viewList = [], groupKeys = [];   // 지금 보이는 그림 순서, 지금 �
 
 function card(i) {
   const f = document.createElement("figure");
-  f.className = "art"; f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", `${i.title} ${i.date}`);
+  const nImg = imgsOf(i).length;
+  f.className = "art"; f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", `${i.title} ${i.date}${nImg > 1 ? ` 사진 ${nImg}장` : ""}`);
   f.innerHTML = `<div class="mat"><img loading="lazy" alt=""></div><figcaption><b></b><span></span></figcaption>`;
   const im = f.querySelector("img");
   im.onload = () => { if (im.naturalWidth > im.naturalHeight) im.style.aspectRatio = "297/210"; };   // 가로 그림은 가로 비율로
@@ -759,6 +852,7 @@ function card(i) {
   f.querySelector("span").textContent = dateAge(i.date);
   if (i.anims.length) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge">${ico("play")}${i.anims.length > 1 ? i.anims.length : ""}</span>`);
   if (i.memo || i.voices.length) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge l" title="이야기가 있어요">${i.memo ? ico("note") : ""}${i.voices.length ? ico("mic") : ""}</span>`);
+  if (nImg > 1) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge s" title="사진이 ${nImg}장인 시리즈">📚 ${nImg}장</span>`);
   const open = () => openLb(i, i.anims.length ? 0 : -1);
   f.onclick = open;
   f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
@@ -846,17 +940,71 @@ $("yearSel").onchange = e => { yearSel = e.target.value; render(); };
 $("animOnly").onchange = e => { animOnly = e.target.checked; render(); };
 $("toggleAll").onclick = () => { const all = groupKeys.every(k => openSet.has(k)); groupKeys.forEach(k => all ? openSet.delete(k) : openSet.add(k)); render(); };
 
-let curItem = null, curAnimIdx = -1, lbBusy = false;
-function openLb(i, idx) {   // idx: -1 = 원본 그림, 0부터 = i.anims[idx]
+let curItem = null, curAnimIdx = -1, curImgIdx = 0, lbBusy = false, lbStackOpen = false;
+const curImgEntry = () => { const im = imgsOf(curItem); return im[Math.max(0, Math.min(curImgIdx, im.length - 1))] || null; };
+const curPhotoSrc = () => { const e = curImgEntry(); return e ? e.src : (curItem ? curItem.src : ""); };
+
+function paintLbTabs() {
+  const i = curItem, tabs = $("lbTabs"); tabs.innerHTML = "";
+  if (!i || !i.anims.length) return;
+  [["원본", -1], ...i.anims.map((_, k) => [`움직임 ${k + 1}`, k])].forEach(([label, k]) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.className = "seg" + (k === curAnimIdx ? " on" : ""); b.setAttribute("aria-pressed", String(k === curAnimIdx));
+    b.onclick = () => openLb(i, k, curImgIdx);
+    tabs.appendChild(b);
+  });
+}
+// 크게 보기 화면의 시리즈 UI: 좌우 화살표·페이지 표시·썸네일 스트립·전체 펼쳐 보기·사진 저장/공유
+function drawLbPhotoUi() {
+  const i = curItem; if (!i) return;
+  const imgs = imgsOf(i), n = imgs.length, multi = n > 1;
+  const fxOn = !$("fxCv").hidden;
+  const isPhoto = curAnimIdx < 0 && !fxOn;
+  const stack = lbStackOpen && isPhoto && multi;
+  $("lbPhotobar").hidden = !isPhoto;
+  $("lbSeries").hidden = !(isPhoto && multi);
+  $("lbImgPrev").hidden = !(isPhoto && multi) || stack;
+  $("lbImgNext").hidden = !(isPhoto && multi) || stack;
+  $("lbImgPrev").disabled = curImgIdx <= 0;
+  $("lbImgNext").disabled = curImgIdx >= n - 1;
+  $("lbImgPos").textContent = `${curImgIdx + 1} / ${n}`;
+  $("lbStackBtn").textContent = stack ? "한 장씩 보기" : "전체 펼쳐 보기";
+  $("lbStackBtn").setAttribute("aria-pressed", String(stack));
+  const box = $("lbThumbs"); box.innerHTML = "";
+  if (multi) imgs.forEach((im, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "lb-thumb" + (k === curImgIdx && curAnimIdx < 0 ? " on" : "");
+    b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === curImgIdx)); b.setAttribute("aria-label", `${k + 1}번 사진`); b.title = `${k + 1}번 사진`;
+    const t = document.createElement("img"); t.src = im.src; t.alt = ""; t.loading = "lazy";
+    b.appendChild(t); b.onclick = () => setCurImg(k);
+    box.appendChild(b);
+  });
+  const st = $("lbStack"); st.hidden = !stack; st.innerHTML = "";
+  if (stack) imgs.forEach((im, k) => {   // 시리즈 전체를 아래로 이어 보기
+    const fig = document.createElement("figure"); fig.tabIndex = 0; fig.setAttribute("role", "button"); fig.setAttribute("aria-label", `${k + 1}번 사진 크게 보기`);
+    fig.innerHTML = `<span class="lb-stack-n">${k + 1} / ${n}</span><img alt="" loading="lazy">`;
+    const t = fig.querySelector("img"); t.src = im.src; t.alt = `${i.title} ${k + 1}`;
+    const go = () => { lbStackOpen = false; setCurImg(k); };
+    fig.onclick = go; fig.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    st.appendChild(fig);
+  });
+}
+function paintLbStage() {
+  const v = $("lbvid"), im = $("lbimg"), a = curAnimIdx >= 0 ? curItem.anims[curAnimIdx] : null;
+  const stack = lbStackOpen && curAnimIdx < 0;
+  v.pause(); v.hidden = true;
+  if ($("fxCv").hidden === false) return;   // 살짝 움직이기 미리보기 중
+  if (a && a.kind === "gif") { im.src = a.url; im.hidden = false; }
+  else if (a) { v.src = a.url; v.hidden = false; im.hidden = true; v.play().catch(() => {}); }
+  else { im.src = curPhotoSrc(); im.alt = curItem.title; im.hidden = stack; }
+  paintLbTabs();
+}
+function openLb(i, idx, imgIdx = 0) {   // idx: -1 = 원본 그림, 0부터 = i.anims[idx]; imgIdx: 시리즈 사진 번호(0부터)
   if (!i) return;
   if (!(idx >= 0 && i.anims[idx])) idx = -1;
-  curItem = i; curAnimIdx = idx; lbBusy = false;
+  curItem = i; curAnimIdx = idx; curImgIdx = Math.max(0, Math.min(imgIdx || 0, imgsOf(i).length - 1)); lbBusy = false; lbStackOpen = false;
   resetFx();
-  const v = $("lbvid"), im = $("lbimg"), a = idx >= 0 ? i.anims[idx] : null;
-  v.pause(); v.hidden = true; im.hidden = false;
-  if (a && a.kind === "gif") im.src = a.url;
-  else if (a) { v.src = a.url; v.hidden = false; im.hidden = true; v.play().catch(() => {}); }
-  else im.src = i.src;
+  paintLbStage();
   $("lbTitle").textContent = i.title; $("lbDate").textContent = dateAge(i.date);
   $("memoTxt").value = i.memo || ""; $("lbAge").textContent = "";
   stopRec(true); $("recPanel").hidden = true; drawVoices();
@@ -865,32 +1013,107 @@ function openLb(i, idx) {   // idx: -1 = 원본 그림, 0부터 = i.anims[idx]
   $("lbPrev").disabled = vi <= 0; $("lbNext").disabled = vi < 0 || vi >= viewList.length - 1;
   $("lbStatus").textContent = "";
   drawLbTags();
-  const tabs = $("lbTabs"); tabs.innerHTML = "";
-  if (i.anims.length) {
-    [["원본", -1], ...i.anims.map((_, k) => [`움직임 ${k + 1}`, k])].forEach(([label, k]) => {
-      const b = document.createElement("button");
-      b.textContent = label; b.className = "seg" + (k === idx ? " on" : ""); b.setAttribute("aria-pressed", String(k === idx));
-      b.onclick = () => openLb(i, k);
-      tabs.appendChild(b);
-    });
-  }
   $("lbDelAnim").hidden = idx < 0;
   $("lbDelImg").hidden = idx >= 0;
-  $("lbDelAnim").disabled = false; $("lbDelImg").disabled = false;
+  $("lbEdit").hidden = idx >= 0;
+  $("lbDelAnim").disabled = false; $("lbDelImg").disabled = false; $("lbEdit").disabled = false;
   const wasOpen = $("lb").classList.contains("on");
   $("lb").classList.add("on"); document.body.style.overflow = "hidden";
+  drawLbPhotoUi();
   if (!wasOpen) $("lbClose").focus();
+}
+function setCurImg(k) {   // 시리즈 안에서 사진 바꾸기
+  const i = curItem, imgs = imgsOf(i);
+  if (!i || k < 0 || k >= imgs.length) return;
+  curImgIdx = k; curAnimIdx = -1; lbStackOpen = false;
+  resetFx();
+  $("lbStatus").textContent = "";
+  $("lbDelAnim").hidden = true; $("lbDelImg").hidden = false; $("lbEdit").hidden = false;
+  paintLbStage(); drawLbPhotoUi();
 }
 function closeLb() { stopRec(true); $("voiceList").innerHTML = ""; $("lbvid").pause(); resetFx(); $("lb").classList.remove("on"); document.body.style.overflow = ""; }
 $("lb").onclick = e => { if (e.target === $("lb")) closeLb(); };
 $("lbClose").onclick = closeLb;
-const lbStep = d => { const k = viewList.indexOf(curItem) + d; if (k >= 0 && k < viewList.length) { const n = viewList[k]; openLb(n, n.anims.length ? 0 : -1); } };
+const lbStep = d => { const k = viewList.indexOf(curItem) + d; if (k >= 0 && k < viewList.length) { const n = viewList[k]; openLb(n, n.anims.length ? 0 : -1, 0); } };
+const lbArrow = d => {   // 시리즈 안에서는 사진을 넘기고, 끝이면 다음·이전 게시물로
+  const imgs = imgsOf(curItem);
+  if (curAnimIdx < 0 && imgs.length > 1) {
+    const n = curImgIdx + d;
+    if (n >= 0 && n < imgs.length) { setCurImg(n); return; }
+  }
+  lbStep(d);
+};
 $("lbPrev").onclick = () => lbStep(-1);
 $("lbNext").onclick = () => lbStep(1);
+$("lbImgPrev").onclick = () => setCurImg(curImgIdx - 1);
+$("lbImgNext").onclick = () => setCurImg(curImgIdx + 1);
+$("lbStackBtn").onclick = () => { lbStackOpen = !lbStackOpen; paintLbStage(); drawLbPhotoUi(); };
 document.addEventListener("keydown", e => {
   if (!$("lb").classList.contains("on") || e.target.closest("input, textarea, select, dialog")) return;
-  if (e.key === "ArrowLeft") lbStep(-1); else if (e.key === "ArrowRight") lbStep(1); else if (e.key === "Escape") closeLb();
+  if (e.key === "ArrowLeft") lbArrow(-1); else if (e.key === "ArrowRight") lbArrow(1); else if (e.key === "Escape") closeLb();
 });
+// 터치 스와이프로 시리즈 사진 넘기기
+let lbSwipe = null;
+$("lbStage").addEventListener("touchstart", e => { lbSwipe = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+$("lbStage").addEventListener("touchend", e => {
+  if (!lbSwipe) return;
+  const t = e.changedTouches[0], dx = t.clientX - lbSwipe.x, dy = t.clientY - lbSwipe.y; lbSwipe = null;
+  if (!curItem || curAnimIdx >= 0 || lbStackOpen || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+  lbArrow(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+// 지금 보고 있는 사진을 저장·공유하기 (시리즈는 장별로)
+async function photoFile() {
+  const e = curImgEntry(); if (!curItem || !e || curAnimIdx >= 0) return null;
+  const name = (e.path || `${curItem.folder}/${curItem.key}`).split("/").pop() || "drawing.jpg";
+  const r = await fetch(e.src);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const b = await r.blob();
+  return new File([b], name, { type: b.type || "image/jpeg" });
+}
+$("lbSaveImg").onclick = async () => {
+  const st = $("lbStatus"); if (!curItem || curAnimIdx >= 0) return;
+  st.textContent = "사진을 준비하는 중…";
+  let f; try { f = await photoFile(); } catch (err) { st.textContent = "사진을 불러오지 못했어요."; return; }
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {   // 아이폰: 공유 시트의 ‘이미지 저장’으로 사진첩에 저장
+    try { await navigator.share({ files: [f], title: curItem.title }); st.textContent = "사진을 저장했어요."; return; }
+    catch (err) { if (err && err.name === "AbortError") { st.textContent = ""; return; } }
+  }
+  const url = URL.createObjectURL(f), a = document.createElement("a");
+  a.href = url; a.download = f.name; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  st.textContent = `사진 파일(${f.name})을 저장했어요.`;
+};
+$("lbShare").onclick = async () => {
+  const st = $("lbStatus"), e = curImgEntry(); if (!curItem || !e || curAnimIdx >= 0) return;
+  let f = null; try { f = await photoFile(); } catch (err) {}
+  if (navigator.share) {
+    try {
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: curItem.title });
+      else await navigator.share({ title: curItem.title, text: `${curItem.title} · ${curItem.date}`, url: e.src });
+      st.textContent = "공유했어요."; return;
+    } catch (err) { if (err && err.name === "AbortError") { st.textContent = ""; return; } }
+  }
+  try { await navigator.clipboard.writeText(e.src); st.textContent = "이 브라우저에서는 사진 링크를 복사했어요."; }
+  catch (err) { st.textContent = "이 브라우저에서는 공유를 지원하지 않아요."; }
+};
+// 게시물 사진 편집(추가·삭제·순서 변경)
+function openEdit(i) {
+  if (!i) return;
+  if (needToken()) return;
+  $("lbStatus").textContent = "";
+  discardDraft();
+  draft = { photos: imgsOf(i).map(im => ({ kind: "existing", path: im.path, url: im.src })), active: 0, editing: i, tagged: true };
+  closeLb();
+  enterResult();
+}
+$("lbEdit").onclick = () => openEdit(curItem);
+$("resultCloseBtn").onclick = () => {
+  const i = draft && draft.editing;
+  discardDraft();
+  show("gallery");
+  if (i) openLb(i, -1, 0);
+};
 $("lbAttach").onclick = () => {
   if (!DEMO && !store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
   $("fileAnim").click();
@@ -907,7 +1130,7 @@ async function attachAnim(file) {
   const dir = i.dir || i.folder;
   if (DEMO) {
     i.anims.push({ url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n });
-    render(); openLb(i, i.anims.length - 1); return;
+    render(); openLb(i, i.anims.length - 1, curImgIdx); return;
   }
   st.textContent = "올리는 중…"; $("lbAttach").disabled = true;
   try {
@@ -918,7 +1141,7 @@ async function attachAnim(file) {
     });
     if (r.ok) {
       i.anims.push({ url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n, path: `${dir}/${name}`, name });
-      render(); openLb(i, i.anims.length - 1);
+      render(); openLb(i, i.anims.length - 1, curImgIdx);
     } else st.textContent = (r.status === 401 || r.status === 403) ? "토큰이 틀렸거나 권한이 없어요." : `올리지 못했어요 (오류 ${r.status}).`;
   } catch (err) {
     st.textContent = "인터넷 연결을 확인하고 다시 시도해 주세요.";
@@ -964,14 +1187,16 @@ function resetFx() {
 async function openFx() {
   const i = curItem; if (!i) return;
   $("lbStatus").textContent = "그림을 불러오는 중…";
-  const img = new Image(); img.crossOrigin = "anonymous"; img.src = i.src;
+  const img = new Image(); img.crossOrigin = "anonymous"; img.src = curPhotoSrc();
   try { await img.decode(); } catch (e) { $("lbStatus").textContent = "그림을 불러오지 못했어요."; return; }
   fxImg = img;
   const W = 600, H = Math.round(600 * img.naturalHeight / img.naturalWidth), cv = $("fxCv");
   cv.width = W; cv.height = H;
+  lbStackOpen = false;
   $("lbimg").hidden = true; $("lbvid").pause(); $("lbvid").hidden = true; cv.hidden = false;
   $("fxPanel").hidden = false; $("lbTabs").hidden = true; $("lbMain").hidden = true; $("lbDelRow").hidden = true;
   $("lbStatus").textContent = "";
+  drawLbPhotoUi();
   const x = cv.getContext("2d"), t0 = performance.now();
   cancelAnimationFrame(fxRaf);
   const loop = () => { drawFx(x, img, W, H, fxName, (performance.now() - t0) / 1000); fxRaf = requestAnimationFrame(loop); };
@@ -1011,7 +1236,7 @@ FX.forEach(([k, label]) => {
   $("fxPick").appendChild(b);
 });
 $("fxBtn").onclick = openFx;
-$("fxCancel").onclick = () => openLb(curItem, -1);
+$("fxCancel").onclick = () => openLb(curItem, -1, curImgIdx);
 $("fxMake").onclick = async () => {
   if (!DEMO && !store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
   if (!window.MediaRecorder) { $("lbStatus").textContent = "이 브라우저에서는 영상을 만들 수 없어요. 다른 브라우저로 열어보세요."; return; }
@@ -1069,8 +1294,8 @@ function aiVideoUrl(v) {
   if (c && c.path) return AI.base + "/gradio_api/file=" + c.path;
   return "";
 }
-async function aiAnimate(i, hf, st) {
-  const imgBlob = await (await fetch(i.src)).blob();
+async function aiAnimate(i, hf, st, srcUrl) {   // srcUrl: 시리즈에서 지금 보고 있는 사진
+  const imgBlob = await (await fetch(srcUrl || i.src)).blob();
   const fname = "drawing." + ((imgBlob.type.split("/")[1] || "png").replace("jpeg", "jpg"));
   // 1) 그림 올리기
   const fd = new FormData();
@@ -1145,10 +1370,11 @@ $("aiBtn").onclick = async () => {
   if (!store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
   const hf = store.get(HF_KEY);
   if (!hf) { tokState("AI로 움직이려면 Hugging Face 무료 토큰이 필요해요."); $("dlg").showModal(); return; }
+  const srcUrl = curPhotoSrc();
   $("aiBtn").disabled = true;
   try {
     st.textContent = "AI에 연결하는 중…";
-    await aiAnimate(i, hf, st);
+    await aiAnimate(i, hf, st, srcUrl);
   } catch (e) {
     st.textContent = aiFailText((e && e.message) || e);
   }
@@ -1176,33 +1402,81 @@ $("saveTok").onclick = () => {
 };
 $("delTok").onclick = () => { store.del(TOKEN_KEY); store.del(HF_KEY); tokState(); };
 
-// ───────── 사진 열기 ─────────
+// ───────── 사진 열기 (한 장 = 낱장, 여러 장 = 시리즈 초안) ─────────
 let srcCv, quad = [], dispScale = 1;
+let draft = null;   // { photos:[{kind:"new",file,quad,warped,blob,url,thumb} | {kind:"existing",path,url}], active, editing, tagged }
+let cropPhoto = null, cropQueue = [], cropBatchStart = 0, cropEditIndex = -1, nextBusy = false;
 
 $("camBtn").onclick = () => $("fileCam").click();
 $("pickBtn").onclick = () => $("filePick").click();
-$("fileCam").onchange = e => openImage(e.target.files[0]);
-$("filePick").onchange = e => openImage(e.target.files[0]);
+$("addMoreBtn").onclick = () => $("filePick").click();
+$("camMoreBtn").onclick = () => $("fileCam").click();
+$("fileCam").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; handlePickedFiles(fs); };
+$("filePick").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; handlePickedFiles(fs); };
 
-async function openImage(file) {
-  if (!file) return;
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const s = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
-  srcCv = document.createElement("canvas");
-  srcCv.width = Math.round(bmp.width * s);
-  srcCv.height = Math.round(bmp.height * s);
-  srcCv.getContext("2d", { willReadFrequently: true }).drawImage(bmp, 0, 0, srcCv.width, srcCv.height);
-
+function handlePickedFiles(files) {
+  const imgs = files.filter(f => f && (!f.type || /^image\//i.test(f.type)));
+  if (!imgs.length) return;
+  if (draft && !$("result").hidden) { startCropQueue(imgs); return; }   // 올리기 확인·편집 화면에서 이어 붙이기
+  startNewDraft(imgs);
+}
+function startNewDraft(files) {
+  discardDraft();
+  draft = { photos: [], active: 0, editing: null, tagged: false };
+  $("date").value = new Date().toLocaleDateString("sv-SE");
+  $("title").value = "";
+  curTags = []; drawUpTags(); $("tagStatus").textContent = "";
+  startCropQueue(files);
+}
+function startCropQueue(files) {
+  cropBatchStart = draft.photos.length; cropEditIndex = -1;
+  cropQueue.push(...files);
+  nextCrop();
+}
+function loadSrcCv(file) {
+  return createImageBitmap(file, { imageOrientation: "from-image" }).then(bmp => {
+    const s = Math.min(1, 3000 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+    cv.getContext("2d", { willReadFrequently: true }).drawImage(bmp, 0, 0, cv.width, cv.height);
+    return cv;
+  });
+}
+function setupCropView(photo, hint) {
+  cropPhoto = photo; srcCv = photo.srcCv;
   const c = $("cropCv");
   const ds = Math.min(1, Math.min(window.innerWidth - 32, 560) / srcCv.width, (window.innerHeight * 0.65) / srcCv.height);
-  c.width = Math.round(srcCv.width * ds);
-  c.height = Math.round(srcCv.height * ds);
+  c.width = Math.round(srcCv.width * ds); c.height = Math.round(srcCv.height * ds);
   dispScale = c.width / srcCv.width;
-  quad = autoQuad(srcCv);
+  quad = photo.quad ? photo.quad.map(p => [p[0], p[1]]) : autoQuad(srcCv);
   drawCrop();
+  $("editorHint").textContent = hint;
   show("editor");
-  $("fileCam").value = ""; $("filePick").value = "";
 }
+async function nextCrop() {
+  const file = cropQueue.shift();
+  if (!file) return finishCropQueue();
+  let cv;
+  try { cv = await loadSrcCv(file); }
+  catch (e) { warn = `사진을 열지 못했어요: ${file.name || "사진"}`; return nextCrop(); }
+  const photo = { kind: "new", file, srcCv: cv, quad: null, warped: null, blob: null, url: null, thumb: "" };
+  const doneNew = draft.photos.filter(p => p.kind === "new").length;
+  const total = doneNew + 1 + cropQueue.length;
+  setupCropView(photo, total > 1
+    ? `빨간 점 4개를 끌어서 종이 네 모서리에 맞추면 기울기와 바깥 여백이 정리돼요. (새 사진 ${doneNew + 1} / ${total})`
+    : "빨간 점 4개를 끌어서 종이 네 모서리에 맞추면 기울기와 바깥 여백이 정리돼요.");
+}
+function finishCropQueue() {
+  cropPhoto = null; srcCv = null; cropEditIndex = -1;
+  if (!draft || !draft.photos.length) { draft = null; show("gallery"); return; }
+  draft.active = Math.min(Math.max(0, cropBatchStart), draft.photos.length - 1);
+  enterResult();
+}
+$("cancelBtn").onclick = () => {   // 자르다 취소: 지금까지 맞춘 사진이 있으면 확인 화면으로, 없으면 갤러리로
+  cropQueue = []; nextBusy = false; $("nextBtn").disabled = false;
+  if (!draft || !draft.photos.length) { draft = null; show("gallery"); return; }
+  finishCropQueue();
+};
 
 // 종이(밝은 영역)를 찾아 네 모서리를 추정
 function autoQuad(cv) {
@@ -1283,7 +1557,7 @@ cc.addEventListener("pointermove", e => {
 });
 ["pointerup", "pointercancel"].forEach(t => cc.addEventListener(t, () => { drag = -1; }));
 
-$("cancelBtn").onclick = () => show("gallery");
+
 $("autoBtn").onclick = () => { quad = autoQuad(srcCv); drawCrop(); };
 
 // ───────── 펴기(원근 보정) ─────────
@@ -1366,88 +1640,311 @@ function deshadow(img) {
   }
 }
 
-// ───────── 결과 화면 ─────────
-let warped = null, curBlob = null;
+// ───────── 결과 화면 (올리기 확인 · 편집) ─────────
+let curBlob = null, outRun = 0;
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 const pause = () => new Promise(r => setTimeout(r, 30));
 
-$("nextBtn").onclick = async () => {
-  show("result");
-  $("status").textContent = "";
-  $("sizeinfo").textContent = "사진을 펴는 중…";
-  $("upBtn").disabled = true;
-  await pause();
-  const land = dist(quad[0], quad[1]) + dist(quad[3], quad[2]) > dist(quad[0], quad[3]) + dist(quad[1], quad[2]);
-  const W = land ? 1754 : 1240, H = land ? 1240 : 1754;   // A4, 약 150dpi
-  warped = warpImage(W, H);
-  $("outCv").width = W; $("outCv").height = H;
-  $("date").value = new Date().toLocaleDateString("sv-SE");
-  await renderOut();
-  startTagging();
-};
-$("backBtn").onclick = () => show("editor");
-$("shadow").onchange = () => renderOut();
-
-async function renderOut() {
+function processedCanvas(p) {
+  const cv = document.createElement("canvas"); cv.width = p.warped.width; cv.height = p.warped.height;
+  const img = new ImageData(new Uint8ClampedArray(p.warped.data), p.warped.width, p.warped.height);
+  if ($("shadow").checked) deshadow(img);
+  cv.getContext("2d").putImageData(img, 0, 0);
+  return cv;
+}
+async function canvasBlob(cv) {
+  const toBlob = q => new Promise(r => cv.toBlob(r, "image/jpeg", q));
+  let b = await toBlob(0.82);
+  if (b.size > 800 * 1024) b = await toBlob(0.7);
+  return b;
+}
+// 한 번도 화면에 띄우지 않은 사진은 아직 blob이 없을 수 있어요. 올리기 전에 모두 만들어 둡니다.
+async function ensureBlobs(photos) {
+  for (const p of photos) {
+    if (p.kind !== "new" || p.blob || !p.warped) continue;
+    p.blob = await canvasBlob(processedCanvas(p));
+    if (!p.url) p.url = URL.createObjectURL(p.blob);
+  }
+}
+async function renderOut(photo) {
+  const p = photo || (draft && draft.photos[draft.active]);
+  if (!p || p.kind !== "new" || !p.warped) return;
+  const run = ++outRun;
   $("upBtn").disabled = true;
   $("sizeinfo").textContent = "다듬는 중…";
   await pause();
-  const img = new ImageData(new Uint8ClampedArray(warped.data), warped.width, warped.height);
-  if ($("shadow").checked) deshadow(img);
-  $("outCv").getContext("2d").putImageData(img, 0, 0);
-  const toBlob = q => new Promise(r => $("outCv").toBlob(r, "image/jpeg", q));
-  curBlob = await toBlob(0.82);
-  if (curBlob.size > 800 * 1024) curBlob = await toBlob(0.7);
-  $("sizeinfo").textContent = `올라갈 용량: 약 ${Math.round(curBlob.size / 1024)}KB`;
+  if (run !== outRun) return;
+  const cv = processedCanvas(p);
+  const out = $("outCv"); out.width = cv.width; out.height = cv.height;
+  out.getContext("2d").drawImage(cv, 0, 0);
+  const blob = await canvasBlob(cv);
+  if (run !== outRun) return;
+  const old = p.url;
+  p.blob = blob; p.url = URL.createObjectURL(blob); curBlob = blob;
+  if (draft) {
+    const el = $("upStrip").querySelector(`.upi[data-i="${draft.photos.indexOf(p)}"] img`);
+    if (el) el.src = p.url;
+  }
+  if (old) URL.revokeObjectURL(old);
+  $("sizeinfo").textContent = `올라갈 용량: 약 ${Math.round(blob.size / 1024)}KB`;
   $("upBtn").disabled = false;
+}
+$("shadow").onchange = () => renderOut();
+
+$("nextBtn").onclick = async () => {
+  if (!cropPhoto || !srcCv || nextBusy) return;
+  nextBusy = true; $("nextBtn").disabled = true;
+  const photo = cropPhoto, hint = $("editorHint").textContent;
+  $("editorHint").textContent = "사진을 펴는 중…";
+  await pause();
+  const q = quad.map(p => [p[0], p[1]]);
+  photo.quad = q;
+  const land = dist(q[0], q[1]) + dist(q[3], q[2]) > dist(q[0], q[3]) + dist(q[1], q[2]);
+  const W = land ? 1754 : 1240, H = land ? 1240 : 1754;   // A4, 약 150dpi
+  photo.warped = warpImage(W, H);
+  photo.srcCv = null;   // 메모리 절약: 다시 자를 때는 원본 파일에서 다시 읽어요
+  srcCv = null;
+  try {   // 미리보기 스트립용 작은 썸네일
+    const cv = processedCanvas(photo), th = document.createElement("canvas"), tw = 140, thh = Math.max(1, Math.round(tw * cv.height / cv.width));
+    th.width = tw; th.height = thh; th.getContext("2d").drawImage(cv, 0, 0, tw, thh);
+    photo.thumb = th.toDataURL("image/jpeg", 0.72);
+  } catch (e) {}
+  if (cropEditIndex >= 0) draft.photos[cropEditIndex] = photo; else draft.photos.push(photo);
+  cropEditIndex = -1; cropPhoto = null;
+  nextBusy = false; $("nextBtn").disabled = false; $("editorHint").textContent = hint;
+  if (cropQueue.length) { nextCrop(); return; }
+  finishCropQueue();
+};
+$("backBtn").onclick = async () => {   // 지금 보고 있는 사진 다시 자르기
+  const p = draft && draft.photos[draft.active];
+  if (!p || p.kind !== "new") return;
+  try { if (!p.srcCv) p.srcCv = await loadSrcCv(p.file); }
+  catch (e) { $("status").textContent = "사진을 불러오지 못했어요."; return; }
+  cropQueue = []; cropEditIndex = draft.active; cropBatchStart = draft.active;
+  setupCropView(p, "빨간 점 4개를 끌어서 종이 네 모서리에 맞추면 기울기와 바깥 여백이 정리돼요.");
+};
+
+function drawUpStrip() {
+  const box = $("upStrip"); box.innerHTML = "";
+  if (!draft) { $("upCount").textContent = ""; return; }
+  const N = draft.photos.length;
+  $("upCount").textContent = N > 1 ? `${N}장 · 시리즈` : `${N}장`;
+  draft.photos.forEach((p, k) => {
+    const d = document.createElement("div");
+    d.className = "upi" + (k === draft.active ? " on" : ""); d.dataset.i = String(k);
+    const im = document.createElement("img"); im.alt = `사진 ${k + 1}`;
+    const src = p.kind === "existing" ? p.url : (p.url || p.thumb || "");
+    if (src) im.src = src;
+    const num = document.createElement("span"); num.className = "upn"; num.textContent = String(k + 1);
+    const tools = document.createElement("div"); tools.className = "uptools";
+    const mk = (act, icon, label, dis) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.act = act; b.setAttribute("aria-label", label); b.title = label; b.disabled = !!dis;
+      b.innerHTML = ico(icon); return b;
+    };
+    tools.append(mk("left", "chev-left", `${k + 1}번 사진 앞으로`, k === 0), mk("right", "chev-right", `${k + 1}번 사진 뒤로`, k === N - 1), mk("del", "close", `${k + 1}번 사진 빼기`, N <= 1));
+    d.append(im, num, tools);
+    box.appendChild(d);
+  });
+}
+$("upStrip").onclick = e => {
+  const el = e.target.closest(".upi"); if (!el || !draft) return;
+  const k = +el.dataset.i, btn = e.target.closest("button[data-act]");
+  if (!btn) { showDraftPhoto(k); return; }
+  if (btn.disabled) return;
+  const act = btn.dataset.act;
+  if (act === "del") removeDraftPhoto(k);
+  else if (act === "left") moveDraftPhoto(k, -1);
+  else if (act === "right") moveDraftPhoto(k, 1);
+};
+function moveDraftPhoto(k, d) {
+  const arr = draft.photos, n = k + d; if (n < 0 || n >= arr.length) return;
+  [arr[k], arr[n]] = [arr[n], arr[k]];
+  draft.active = n; drawUpStrip(); showDraftPhoto(n);
+  $("status").textContent = "";
+}
+function removeDraftPhoto(k) {
+  const arr = draft.photos; if (arr.length <= 1) return;
+  const removed = arr.splice(k, 1)[0];
+  if (removed.kind === "new" && removed.url) { URL.revokeObjectURL(removed.url); removed.url = null; }
+  draft.active = Math.min(k, arr.length - 1);
+  drawUpStrip(); showDraftPhoto(draft.active);
+  $("status").textContent = removed.kind === "existing" ? "저장하면 이 사진은 게시물에서 빠져요." : "";
+}
+async function showDraftPhoto(k) {
+  if (!draft || !draft.photos.length) return;
+  draft.active = Math.max(0, Math.min(k, draft.photos.length - 1));
+  const p = draft.photos[draft.active];
+  [...$("upStrip").children].forEach((el, n) => el.classList.toggle("on", n === draft.active));
+  if (p.kind === "existing") {
+    outRun++;
+    $("outCv").hidden = true; $("draftImg").hidden = false;
+    $("draftImg").src = p.url; $("draftImg").alt = `${draft.editing ? draft.editing.title : ($("title").value || "사진")} ${draft.active + 1}`;
+    $("shadowLabel").hidden = true;
+    $("sizeinfo").textContent = "원본 사진";
+    $("upBtn").disabled = false;
+    return;
+  }
+  $("draftImg").hidden = true; $("outCv").hidden = false; $("shadowLabel").hidden = false;
+  await renderOut(p);
+}
+function enterResult() {
+  const editing = !!(draft && draft.editing);
+  $("upSteps").hidden = editing;
+  $("resultTitle").textContent = editing ? "게시물 사진을 고칠까요?" : "이 그림을 올릴까요?";
+  $("resultHint").textContent = editing
+    ? "사진을 더하거나, 빼거나, 순서를 바꾼 뒤 저장하면 게시물이 바뀌어요. 제목·이야기·움직이는 그림은 그대로 남아요."
+    : "날짜와 제목을 확인하세요. 사진을 여러 장 붙이면 한 게시물의 시리즈로 모이고, 번호 순서대로 보여요.";
+  $("resultForm").hidden = editing;
+  $("tagSec").hidden = editing;
+  $("backBtn").hidden = editing;
+  $("resultCloseBtn").hidden = !editing;
+  $("upBtn").innerHTML = editing ? `${ico("up")}변경 저장` : `${ico("up")}저장소에 올리기`;
+  $("status").textContent = "";
+  drawUpStrip();
+  show("result");
+  showDraftPhoto(draft.active).then(() => {
+    if (!editing && draft && !draft.tagged && draft.photos.length) { draft.tagged = true; startTagging(); }
+  });
 }
 
 // ───────── GitHub에 올리기 ─────────
 const toB64 = blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.readAsDataURL(blob); });
+async function putFile(repo, path, blob, message) {
+  return fetch(ghContents(repo, path), {
+    method: "PUT", headers: { ...ghAuth(), "Content-Type": "application/json" },
+    body: JSON.stringify({ message, content: await toB64(blob), branch: BRANCH })
+  });
+}
+function discardDraftState() { draft = null; cropPhoto = null; cropQueue = []; cropEditIndex = -1; nextBusy = false; }
+function discardDraft() {
+  if (draft) draft.photos.forEach(p => { if (p.kind === "new" && p.url) URL.revokeObjectURL(p.url); });
+  discardDraftState();
+}
+const uploadFailText = status => (status === 401 || status === 403) ? "토큰이 틀렸거나 권한이 없어요. 설정에서 토큰을 확인해 주세요."
+  : status === 404 ? "저장소를 찾지 못했어요. USER, 저장소 이름, 토큰이 그 저장소에 접근 가능한지 확인해 주세요."
+  : `올리지 못했어요 (오류 ${status || "연결"}).`;
 
 $("upBtn").onclick = async () => {
-  const token = store.get(TOKEN_KEY);
-  if (!token && !DEMO) { tokState(); $("dlg").showModal(); return; }
-  if (!curBlob) return;
-  if (DEMO) {
-    const d = $("date").value || new Date().toLocaleDateString("sv-SE"), t = ($("title").value || "그림").trim();
-    ALL.unshift({ date: d, title: t, src: URL.createObjectURL(curBlob), stem: `${d}_${t}`, repo: "demo", folder: "images", dir: "images", key: `${d}_${t}.jpg`, tags: curTags.slice(), anims: [], voices: [], memo: "" });
-    openSet.add(d.slice(0, 7)); fillYears(); render(); show("gallery"); return;
-  }
+  if (!draft || !draft.photos.length) return;
+  if (draft.editing) return saveEdit();
+  if (!DEMO && !store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
+  if (DEMO) return saveDemoPost();
+  return saveNewPost();
+};
+
+function saveDemoPost() {
+  const date = $("date").value || new Date().toLocaleDateString("sv-SE"), title = ($("title").value || "그림").trim();
+  const slug = title.replace(/[\\\/?#%:*"<>|@~]/g, "").replace(/\s+/g, "_") || "그림";
+  const multi = draft.photos.length > 1, m = date.slice(0, 7);
+  const keyName = multi ? `${date}_${slug}-1.jpg` : `${date}_${slug}.jpg`;
+  const imgs = draft.photos.map((p, k) => ({ path: `images/${m}/${multi ? `${date}_${slug}-${k + 1}.jpg` : `${date}_${slug}.jpg`}`, src: p.url }));
+  const item = { date, title, src: imgs[0].src, image: imgs[0].path, images: imgs, stem: stemOf(keyName), repo: "demo", folder: "images", dir: "images", path: imgs[0].path,
+    key: `${m}/${keyName}`, isPost: multi, tags: curTags.slice(), anims: [], voices: [], memo: "" };
+  ALL.unshift(item);
+  openSet.add(m); fillYears(); render();
+  discardDraftState(); show("gallery");
+}
+
+async function saveNewPost() {
   const st = $("status");
-  $("upBtn").disabled = true;
-  st.textContent = "올리는 중…";
   const date = $("date").value || new Date().toLocaleDateString("sv-SE");
-  const title = ($("title").value || "그림").trim().replace(/[\\\/?#%:*"<>|@~]/g, "").replace(/\s+/g, "_") || "그림";
-  const content = await toB64(curBlob);
-  let name = `${date}_${title}.jpg`;
-  const dir = `${UP.folder}/${date.slice(0, 7)}`;   // 예: images/2026-12
+  const title = ($("title").value || "그림").trim();
+  const titleSlug = title.replace(/[\\\/?#%:*"<>|@~]/g, "").replace(/\s+/g, "_") || "그림";
+  const photos = draft.photos, multi = photos.length > 1, m = date.slice(0, 7), dir = `${UP.folder}/${m}`;
+  $("upBtn").disabled = true;
   try {
-    for (let n = 0; n < 4; n++) {
-      const r = await fetch(`https://api.github.com/repos/${USER}/${UP.repo}/contents/${dir}/${encodeURIComponent(name)}`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
-        body: JSON.stringify({ message: `그림 추가: ${name}`, content, branch: BRANCH })
-      });
-      if (r.ok) {
-        const item = { date, title: title.replace(/_/g, " "), src: URL.createObjectURL(curBlob), stem: stemOf(name), repo: UP.repo, folder: UP.folder, dir,
-                       key: `${date.slice(0, 7)}/${name}`, tags: curTags.slice(), anims: [], voices: [], memo: "" };
-        ALL.unshift(item);
-        openSet.add(date.slice(0, 7)); fillYears(); render();
-        show("gallery");
-        if (item.tags.length && !(await saveTags(item, item.tags))) { warn = "그림은 저장했지만 태그는 저장하지 못했어요. 그림을 눌러 태그를 다시 추가해 주세요."; render(); }
-        return;
+    st.textContent = "사진을 준비하는 중…";
+    await ensureBlobs(photos);
+    let base = `${date}_${titleSlug}`, paths = [], done = false;
+    for (let attempt = 0; attempt < 4 && !done; attempt++) {
+      if (attempt) base = `${date}_${titleSlug}_${attempt + 1}`;
+      const uploaded = []; paths = [];
+      let conflict = false, fail = 0;
+      for (let k = 0; k < photos.length; k++) {
+        const name = multi ? `${base}-${k + 1}.jpg` : `${base}.jpg`;
+        st.textContent = multi ? `올리는 중… (${k + 1}/${photos.length})` : "올리는 중…";
+        const r = await putFile(UP.repo, `${dir}/${name}`, photos[k].blob, `그림 추가: ${name}`);
+        if (r.ok) { uploaded.push(`${dir}/${name}`); paths.push(`${dir}/${name}`); continue; }
+        if (r.status === 422 && k === 0) { conflict = true; break; }   // 같은 이름이 있으면 번호를 붙여 다시
+        fail = r.status; break;
       }
-      if (r.status === 422) { name = `${date}_${title}_${n + 2}.jpg`; continue; }   // 같은 이름이 있으면 번호 붙이기
-      if (r.status === 401 || r.status === 403) { st.textContent = "토큰이 틀렸거나 권한이 없어요. 설정에서 토큰을 확인해 주세요."; break; }
-      if (r.status === 404) { st.textContent = "저장소를 찾지 못했어요. USER, 저장소 이름, 토큰이 그 저장소에 접근 가능한지 확인해 주세요."; break; }
-      st.textContent = `올리지 못했어요 (오류 ${r.status}).`; break;
+      if (conflict) continue;
+      if (fail || paths.length !== photos.length) {
+        for (const p of uploaded) await ghDeleteFile(UP.repo, p, `Rollback: ${p.split("/").pop()}`);
+        st.textContent = uploadFailText(fail);
+        $("upBtn").disabled = false; return;
+      }
+      done = true;
+    }
+    if (!done) { st.textContent = uploadFailText(422); $("upBtn").disabled = false; return; }
+    const keyName = multi ? `${base}-1.jpg` : `${base}.jpg`;
+    const imgs = paths.map((p, k) => ({ path: p, src: photos[k].url || rawUrl(UP.repo, p) }));
+    const item = { date, title, src: imgs[0].src, image: paths[0], images: imgs, stem: stemOf(keyName), repo: UP.repo, folder: UP.folder, dir, path: paths[0],
+      key: `${m}/${keyName}`, isPost: multi, tags: curTags.slice(), anims: [], voices: [], memo: "" };
+    ALL.unshift(item);
+    openSet.add(m); fillYears(); render();
+    discardDraftState(); show("gallery");
+    if (multi && !(await saveMap(item, "posts.json", { image: paths[0], images: paths }, `시리즈 저장: ${base}`))) {
+      warn = "그림은 저장했지만 시리즈 정보를 저장하지 못했어요. 새로고침하면 낱장으로 보일 수 있어요."; render();
+    }
+    if (item.tags.length && !(await saveTags(item, item.tags))) {
+      warn = "그림은 저장했지만 태그는 저장하지 못했어요. 그림을 눌러 태그를 다시 추가해 주세요."; render();
     }
   } catch (e) {
     st.textContent = "인터넷 연결을 확인하고 다시 시도해 주세요.";
+    $("upBtn").disabled = false;
   }
-  $("upBtn").disabled = false;
-};
+}
+
+async function saveEdit() {
+  const i = draft.editing, st = $("status");
+  if (!i) return;
+  if (DEMO) {
+    const imgs = draft.photos.map((p, k) => ({ path: p.kind === "existing" ? p.path : `${i.dir}/demo-${Date.now()}-${k}.jpg`, src: p.url }));
+    i.images = imgs; i.src = imgs[0].src; i.image = imgs[0].path; i.path = imgs[0].path; i.isPost = i.isPost || imgs.length > 1;
+    discardDraftState(); render(); show("gallery"); openLb(i, -1, 0); return;
+  }
+  if (!store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
+  $("upBtn").disabled = true; lbBusy = true;
+  try {
+    st.textContent = "사진을 준비하는 중…";
+    await ensureBlobs(draft.photos);
+    const oldPaths = imgsOf(i).map(im => im.path);
+    const dir = i.dir || i.folder;
+    const baseName = String(i.stem || stemOf(i.key.split("/").pop())).replace(/-\d+$/, "");   // 예: 2026-12-21_공룡_시리즈
+    const maxN = Math.max(1, ...oldPaths.map(p => { const m = stemOf(p.split("/").pop()).match(/-(\d+)$/); return m ? +m[1] : 1; }));
+    let nextN = maxN + 1, newPaths = [], newUrl = {};
+    const newCount = draft.photos.filter(p => p.kind === "new").length; let newDone = 0;
+    const finalPaths = [];
+    for (const p of draft.photos) {
+      if (p.kind === "existing") { finalPaths.push(p.path); continue; }
+      const name = `${baseName}-${nextN++}.jpg`, q = `${dir}/${name}`;
+      st.textContent = `올리는 중… (${++newDone}/${newCount})`;
+      const r = await putFile(i.repo, q, p.blob, `그림 추가: ${name}`);
+      if (!r.ok) {
+        for (const x of newPaths) await ghDeleteFile(i.repo, x, `Rollback: ${x.split("/").pop()}`);
+        st.textContent = uploadFailText(r.status); $("upBtn").disabled = false; lbBusy = false; return;
+      }
+      newPaths.push(q); finalPaths.push(q); if (p.url) newUrl[q] = p.url;
+    }
+    const entry = { image: finalPaths[0], images: finalPaths };
+    if (!(await saveMap(i, "posts.json", entry, `시리즈 수정: ${i.title}`))) {
+      for (const x of newPaths) await ghDeleteFile(i.repo, x, `Rollback: ${x.split("/").pop()}`);
+      st.textContent = "변경을 저장하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요."; $("upBtn").disabled = false; lbBusy = false; return;
+    }
+    let partial = false;
+    for (const p of oldPaths) if (!finalPaths.includes(p)) {
+      if (!(await ghDeleteFile(i.repo, p, `Delete drawing: ${p.split("/").pop()}`))) partial = true;
+    }
+    i.images = finalPaths.map(p => ({ path: p, src: newUrl[p] || rawUrl(i.repo, p) }));
+    i.src = i.images[0].src; i.image = finalPaths[0]; i.path = finalPaths[0]; i.isPost = true;
+    discardDraftState(); lbBusy = false; render(); show("gallery"); openLb(i, -1, 0);
+    $("lbStatus").textContent = partial ? "사진 순서는 저장했지만, 뺀 사진 파일 일부를 지우지 못했어요." : "사진을 저장했어요.";
+  } catch (e) {
+    st.textContent = "인터넷 연결을 확인하고 다시 시도해 주세요.";
+    $("upBtn").disabled = false; lbBusy = false;
+  }
+}
 
 // ───────── 🏷 태그 ─────────
 // 태그는 그림 폴더의 tags.json 한 파일에 모아 저장해요. 예: {"2026-12/2026-12-10_로켓.jpg": ["빨강", "로켓"]}
@@ -1570,14 +2067,14 @@ async function deleteAnim() {
   }
   i.anims.splice(k, 1);
   render();
-  openLb(i, i.anims.length ? Math.min(k, i.anims.length - 1) : -1);
+  openLb(i, i.anims.length ? Math.min(k, i.anims.length - 1) : -1, curImgIdx);
   $("lbStatus").textContent = "영상을 삭제했어요.";
 }
 $("lbDelAnim").onclick = deleteAnim;
 async function deleteImage() {
   const i = curItem;
   if (!i || curAnimIdx !== -1 || lbBusy) return;
-  if (!confirm("이 그림과 연결된 영상·메모를 모두 삭제할까요?")) return;
+  if (!confirm(imgsOf(i).length > 1 ? `이 시리즈(사진 ${imgsOf(i).length}장)와 연결된 영상·메모를 모두 삭제할까요?` : "이 그림과 연결된 영상·메모를 모두 삭제할까요?")) return;
   if (needToken()) return;
   const st = $("lbStatus");
   let partial = false;
@@ -1592,10 +2089,14 @@ async function deleteImage() {
     }
     if (!(await saveMap(i, "tags.json", null, `그림 삭제: ${i.title}`))) partial = true;
     if (!(await saveMap(i, "memos.json", null, `그림 삭제: ${i.title}`))) partial = true;
-    const imgPath = i.path || `${i.folder}/${i.key}`;
-    const ok = await ghDeleteFile(i.repo, imgPath, `Delete drawing: ${imgPath.split("/").pop()}`);
+    if (i.isPost && !(await saveMap(i, "posts.json", null, `시리즈 삭제: ${i.title}`))) partial = true;
+    let imgOk = true;   // 첨부된 그림 파일 모두(시리즈는 장마다)
+    for (const im of imgsOf(i)) {
+      const imgPath = im.path || `${i.folder}/${i.key}`;
+      if (!(await ghDeleteFile(i.repo, imgPath, `Delete drawing: ${imgPath.split("/").pop()}`))) imgOk = false;
+    }
     lbBusy = false; $("lbDelImg").disabled = false;
-    if (!ok) { st.textContent = "그림을 삭제하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요."; return; }
+    if (!imgOk) { st.textContent = "그림을 삭제하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요."; return; }
   }
   const pos = viewList.indexOf(i);
   ALL = ALL.filter(x => x !== i);
@@ -1927,8 +2428,8 @@ function renderCmp() {
   else if (!g.months && !g.days) { gap.textContent = "같은 날 그린 두 그림이에요"; gap.classList.add("plain"); }
   else { gap.textContent = `🕰️ ${g.label} 성장`; gap.classList.remove("plain"); }
   for (const s of ["", "2"]) {
-    $("cmpWhenA" + s).textContent = cmpWhen(a); $("cmpTitleA" + s).textContent = a.title; $("cmpMemoA" + s).textContent = a.memo || "";
-    $("cmpWhenB" + s).textContent = cmpWhen(b); $("cmpTitleB" + s).textContent = b.title; $("cmpMemoB" + s).textContent = b.memo || "";
+    $("cmpWhenA" + s).textContent = cmpWhen(a); $("cmpTitleA" + s).textContent = titleBadge(a); $("cmpMemoA" + s).textContent = a.memo || "";
+    $("cmpWhenB" + s).textContent = cmpWhen(b); $("cmpTitleB" + s).textContent = titleBadge(b); $("cmpMemoB" + s).textContent = b.memo || "";
   }
   $("cmpImgA").src = a.src; $("cmpImgA").alt = `Before · ${a.title}`;
   $("cmpImgB").src = b.src; $("cmpImgB").alt = `After · ${b.title}`;
@@ -2135,6 +2636,8 @@ function showThxSlide(idx) {
     const img = $("thxImg");
     img.src = item.src; img.alt = item.title;
     $("thxTitle").textContent = item.title;
+    const thxN = imgsOf(item).length;
+    $("thxSeries").textContent = thxN > 1 ? `📚 사진 ${thxN}장` : ""; $("thxSeries").hidden = thxN <= 1;
     $("thxDate").textContent = item.date || "날짜 없음";
     const age = item.date ? ageAt(item.date) : "";
     $("thxAge").textContent = age; $("thxAge").hidden = !age;
