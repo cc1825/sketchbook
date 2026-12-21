@@ -65,6 +65,7 @@
 
   /* 검색·필터 */
   .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .toolbar .tool-btn { flex:0 0 auto; }
   .search { position:relative; flex:1 1 260px; min-width:0; }
   .search .ic { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
   #q { width:100%; padding-left:38px; }
@@ -375,8 +376,6 @@
     <div class="actions">
       <button id="camBtn" class="btn btn-primary"><svg class="ic"><use href="#i-camera"/></svg>그림 찍기</button>
       <button id="pickBtn" class="btn btn-quiet"><svg class="ic"><use href="#i-image"/></svg>사진 고르기</button>
-      <button id="cmpBtn" class="btn btn-quiet" aria-haspopup="dialog">🕰️ 성장 비교</button>
-      <button id="thxBtn" class="btn btn-quiet" aria-haspopup="dialog">🎬 전시 극장</button>
       <button id="setBtn" class="icon-btn btn-quiet" aria-label="설정"><svg class="ic"><use href="#i-sliders"/></svg></button>
     </div>
   </header>
@@ -385,6 +384,8 @@
     <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="제목, 날짜, 태그로 찾기" aria-label="그림 찾기"></label>
     <select id="yearSel" aria-label="연도"><option value="">전체 연도</option></select>
     <label class="toggle"><input type="checkbox" id="animOnly"><span><svg class="ic"><use href="#i-play"/></svg>움직이는 그림만</span></label>
+    <button id="cmpBtn" class="btn btn-quiet tool-btn" aria-haspopup="dialog">🕰️ 성장 비교</button>
+    <button id="thxBtn" class="btn btn-quiet tool-btn" aria-haspopup="dialog">🎬 전시 극장</button>
   </div>
   <div class="chiprow" hidden><span class="rowlabel">주제</span><div class="chips" id="chips"></div></div>
   <div class="chiprow" hidden><span class="rowlabel">색·느낌</span><div class="chips" id="chips2"></div></div>
