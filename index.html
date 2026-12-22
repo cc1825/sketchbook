@@ -305,17 +305,19 @@
   /* ───────── 📚 시리즈(한 게시물에 여러 장) ───────── */
   .badge.s { top:auto; bottom:8px; right:8px; }
   .lb-stage { position:relative; }
-  .lb-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:2; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:rgba(12,20,28,.55); color:#fff; border:1px solid rgba(255,255,255,.18); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); transition:background-color .15s; }
-  .lb-arrow:hover:not(:disabled) { background:rgba(12,20,28,.8); }
-  .lb-arrow.l { left:6px; } .lb-arrow.r { right:6px; }
-  .lb-arrow .ic { width:22px; height:22px; }
+  .lb-arrow { flex:none; width:32px; height:32px; display:grid; place-items:center; border-radius:8px; background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.16); transition:background-color .15s; }
+  .lb-arrow:hover:not(:disabled) { background:rgba(255,255,255,.2); }
+  .lb-arrow .ic { width:18px; height:18px; }
   .lb-photobar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }
-  .lb-series { flex:1 1 280px; min-width:0; display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:12px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12); }
+  .lb-series { flex:1 1 280px; min-width:0; display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:12px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.12); }
+  .lb-series-nav { display:flex; align-items:center; gap:6px; flex:1 1 auto; min-width:0; }
   .lb-imgpos { flex:none; min-width:2.8em; text-align:center; color:#d7e6f2; font-size:.82rem; font-variant-numeric:tabular-nums; }
   .lb-thumbs { display:flex; gap:6px; flex:1 1 auto; min-width:0; overflow-x:auto; padding:2px; }
-  .lb-thumb { flex:none; width:40px; aspect-ratio:210/297; padding:0; border-radius:6px; overflow:hidden; border:2px solid transparent; background:#fff; opacity:.62; }
+  .lb-thumb { position:relative; flex:none; width:40px; aspect-ratio:210/297; padding:0; border-radius:6px; overflow:hidden; border:2px solid transparent; background:#fff; opacity:.62; }
   .lb-thumb img { display:block; width:100%; height:100%; object-fit:cover; }
   .lb-thumb.on { border-color:#69bdf2; opacity:1; }
+  .lb-thumb-play { position:absolute; right:2px; bottom:2px; width:14px; height:14px; display:grid; place-items:center; border-radius:50%; background:rgba(12,20,28,.78); color:#fff; pointer-events:none; }
+  .lb-thumb-play .ic { width:8px; height:8px; }
   .lb-stackbtn { flex:none; height:32px; padding:0 10px; border-radius:8px; background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.16); font-size:.8rem; white-space:nowrap; }
   .lb-stackbtn:hover { background:rgba(255,255,255,.2); }
   .lb-actions { display:flex; gap:6px; flex:none; margin-left:auto; }
@@ -338,7 +340,10 @@
   .uptools .ic { width:13px; height:13px; }
   @media (max-width:560px) {
     .lb-actions { margin-left:0; }
-    .lb-series { flex:1 1 100%; }
+    .lb-series { flex:1 1 100%; flex-wrap:wrap; row-gap:8px; }
+    .lb-series-nav { order:3; flex:1 1 100%; }
+    .lb-stackbtn { order:2; margin-left:auto; }
+    .lb-imgpos { order:1; }
     .upi { width:78px; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
@@ -445,18 +450,19 @@
 <div id="lb" role="dialog" aria-modal="true" aria-label="그림 크게 보기">
   <button id="lbClose" class="icon-btn" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
   <div class="lb-in">
-    <div class="lb-stage" id="lbStage"><img id="lbimg" alt=""><video id="lbvid" loop muted autoplay playsinline controls hidden></video><canvas id="fxCv" hidden></canvas>
-      <button id="lbImgPrev" type="button" class="lb-arrow l" aria-label="이전 사진" hidden><svg class="ic"><use href="#i-chev-left"/></svg></button>
-      <button id="lbImgNext" type="button" class="lb-arrow r" aria-label="다음 사진" hidden><svg class="ic"><use href="#i-chev-right"/></svg></button>
-    </div>
+    <div class="lb-stage" id="lbStage"><img id="lbimg" alt=""><video id="lbvid" loop muted autoplay playsinline controls hidden></video><canvas id="fxCv" hidden></canvas></div>
     <div class="lb-stack" id="lbStack" hidden></div>
     <div class="lb-photobar" id="lbPhotobar" hidden>
       <div class="lb-series" id="lbSeries" hidden>
         <span class="lb-imgpos" id="lbImgPos" aria-live="polite"></span>
-        <div class="lb-thumbs" id="lbThumbs" role="tablist" aria-label="시리즈 사진 고르기"></div>
+        <div class="lb-series-nav">
+          <button id="lbImgPrev" type="button" class="lb-arrow" aria-label="이전 사진" hidden><svg class="ic"><use href="#i-chev-left"/></svg></button>
+          <div class="lb-thumbs" id="lbThumbs" role="tablist" aria-label="시리즈 사진 고르기"></div>
+          <button id="lbImgNext" type="button" class="lb-arrow" aria-label="다음 사진" hidden><svg class="ic"><use href="#i-chev-right"/></svg></button>
+        </div>
         <button id="lbStackBtn" type="button" class="lb-stackbtn" aria-pressed="false">전체 펼쳐 보기</button>
       </div>
-      <div class="lb-actions">
+      <div class="lb-actions" id="lbActions">
         <button id="lbSaveImg" type="button" class="btn btn-sm"><svg class="ic"><use href="#i-up"/></svg>사진 저장</button>
         <button id="lbShare" type="button" class="btn btn-sm">공유</button>
       </div>
@@ -728,6 +734,20 @@ const monthKey = i => i.date.slice(0, 7) || "none";
 const monthLabel = k => /^\d{4}-\d{2}$/.test(k) ? `${k.slice(0, 4)}년 ${+k.slice(5)}월` : "날짜 없음";
 // 📚 시리즈: 한 게시물의 사진 목록(순서대로). 예전 낱장 게시물(src만 있는 데이터)도 그대로 읽혀요.
 const imgsOf = i => (i && Array.isArray(i.images) && i.images.length ? i.images : (i && i.src ? [{ path: i.path || "", src: i.src }] : []));
+const imgStemOf = (i, k) => { const im = imgsOf(i)[k]; return im && im.path ? stemOf(im.path.split("/").pop()) : (i && i.stem) || ""; };
+const animStemOf = a => a && a.stem ? a.stem : stemOf((a && (a.name || (a.path || "").split("/").pop())) || "").replace(/~\d+$/, "");
+// 한 장에 붙은 움직임만 골라요. 예전에 시리즈 대표 이름(…-1.mp4)으로 저장된 영상은 그 이름의 사진에 붙고,
+// 맞는 사진 이름이 없는 영상은 첫 장으로 이어요.
+const animsOfImg = (i, k) => {
+  if (!i || !Array.isArray(i.anims)) return [];
+  const st = imgStemOf(i, k);
+  const own = i.anims.filter(a => animStemOf(a) === st);
+  if (own.length || k !== 0) return own;
+  const known = new Set(imgsOf(i).map((_, idx) => imgStemOf(i, idx)));
+  return i.anims.filter(a => !known.has(animStemOf(a)));
+};
+// 게시물 열기: 낱장 그림은 예전처럼 움직임이 있으면 재생하고, 시리즈는 첫 장 원본부터 보여줘요.
+const openTarget = i => openLb(i, (imgsOf(i).length <= 1 && i.anims.length) ? 0 : -1, 0);
 const titleBadge = i => imgsOf(i).length > 1 ? `${i.title} · 사진 ${imgsOf(i).length}장` : i.title;
 const BIRTH_KEY = "child_birth";
 const birth = () => store.get(BIRTH_KEY) || (DEMO ? "2017-05-20" : "");
@@ -783,7 +803,7 @@ async function load() {
         });
         files.filter(f => !f.name.includes("@") && /\.(mp4|webm|gif)$/i.test(f.name)).forEach(f => {
           const s = stemOf(f.name), m = s.match(/^(.*)~(\d+)$/), key = f.dir + "/" + (m ? m[1] : s);
-          (anims[key] = anims[key] || []).push({ url: rawUrl(repo, f.path), kind: /\.gif$/i.test(f.name) ? "gif" : "video", n: m ? +m[2] : 1, path: f.path, name: f.name });
+          (anims[key] = anims[key] || []).push({ url: rawUrl(repo, f.path), kind: /\.gif$/i.test(f.name) ? "gif" : "video", n: m ? +m[2] : 1, path: f.path, name: f.name, stem: m ? m[1] : s });
         });
         // 그림: posts.json의 시리즈 항목(images 배열)으로 묶고, 나머지는 낱장 게시물로 읽어요.
         // posts.json 예: {"2026-12/2026-12-21_공룡-1.jpg": {"image": "images/2026-12/2026-12-21_공룡-1.jpg", "images": ["images/...-1.jpg", "images/...-2.jpg"]}}
@@ -799,12 +819,17 @@ async function load() {
           const title = entry && typeof entry.title === "string" && entry.title ? entry.title : parsed.title;
           const date = entry && typeof entry.date === "string" && /^\d{4}-\d{2}(-\d{2})?$/.test(entry.date) ? entry.date : parsed.date;
           const list = ordered.map(p => ({ path: p, src: rawUrl(repo, p) }));
+          // 시리즈는 장마다 자기 이름의 움직임 파일(예: …-2.mp4)을 가질 수 있어요. 예전처럼 대표 이름으로 저장된 영상도 함께 읽어요.
+          const stems = [...new Set([...ordered.map(x => stemOf(x.split("/").pop())), stem])];
+          const postAnims = [];
+          stems.forEach(s => (anims[rep.dir + "/" + s] || []).forEach(a => postAnims.push(a)));
+          postAnims.sort((x, y) => (stems.indexOf(animStemOf(x)) - stems.indexOf(animStemOf(y))) || (x.n - y.n));
           items.push({
             date, title, src: list[0].src, image: ordered[0], images: list, stem, repo, folder, dir: rep.dir, path: ordered[0],
             key, isPost, tags: Array.isArray(tmap[key]) ? tmap[key] : [],
             memo: typeof mmap[key] === "string" ? mmap[key] : "",
             voices: (voices[rep.dir + "/" + stem] || []).sort((x, y) => x.n - y.n),
-            anims: (anims[rep.dir + "/" + stem] || []).sort((x, y) => x.n - y.n)
+            anims: postAnims
           });
         };
         Object.keys(pmap || {}).forEach(key => {
@@ -858,7 +883,7 @@ function card(i) {
   if (i.anims.length) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge">${ico("play")}${i.anims.length > 1 ? i.anims.length : ""}</span>`);
   if (i.memo || i.voices.length) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge l" title="이야기가 있어요">${i.memo ? ico("note") : ""}${i.voices.length ? ico("mic") : ""}</span>`);
   if (nImg > 1) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge s" title="사진이 ${nImg}장인 시리즈">📚 ${nImg}장</span>`);
-  const open = () => openLb(i, i.anims.length ? 0 : -1);
+  const open = () => openTarget(i);
   f.onclick = open;
   f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
   return f;
@@ -948,11 +973,13 @@ $("toggleAll").onclick = () => { const all = groupKeys.every(k => openSet.has(k)
 let curItem = null, curAnimIdx = -1, curImgIdx = 0, lbBusy = false, lbStackOpen = false;
 const curImgEntry = () => { const im = imgsOf(curItem); return im[Math.max(0, Math.min(curImgIdx, im.length - 1))] || null; };
 const curPhotoSrc = () => { const e = curImgEntry(); return e ? e.src : (curItem ? curItem.src : ""); };
+const curAnims = () => curItem ? animsOfImg(curItem, curImgIdx) : [];
 
 function paintLbTabs() {
   const i = curItem, tabs = $("lbTabs"); tabs.innerHTML = "";
-  if (!i || !i.anims.length) return;
-  [["원본", -1], ...i.anims.map((_, k) => [`움직임 ${k + 1}`, k])].forEach(([label, k]) => {
+  const list = curAnims();
+  if (!i || !list.length) return;
+  [["원본", -1], ...list.map((_, k) => [`움직임 ${k + 1}`, k])].forEach(([label, k]) => {
     const b = document.createElement("button");
     b.textContent = label; b.className = "seg" + (k === curAnimIdx ? " on" : ""); b.setAttribute("aria-pressed", String(k === curAnimIdx));
     b.onclick = () => openLb(i, k, curImgIdx);
@@ -964,12 +991,14 @@ function drawLbPhotoUi() {
   const i = curItem; if (!i) return;
   const imgs = imgsOf(i), n = imgs.length, multi = n > 1;
   const fxOn = !$("fxCv").hidden;
-  const isPhoto = curAnimIdx < 0 && !fxOn;
-  const stack = lbStackOpen && isPhoto && multi;
-  $("lbPhotobar").hidden = !isPhoto;
-  $("lbSeries").hidden = !(isPhoto && multi);
-  $("lbImgPrev").hidden = !(isPhoto && multi) || stack;
-  $("lbImgNext").hidden = !(isPhoto && multi) || stack;
+  const animOn = curAnimIdx >= 0;
+  const photoOn = !animOn && !fxOn;
+  const stack = lbStackOpen && photoOn && multi;
+  $("lbPhotobar").hidden = !(multi || photoOn);
+  $("lbActions").hidden = !photoOn;
+  $("lbSeries").hidden = !multi;
+  $("lbImgPrev").hidden = !multi || stack;
+  $("lbImgNext").hidden = !multi || stack;
   $("lbImgPrev").disabled = curImgIdx <= 0;
   $("lbImgNext").disabled = curImgIdx >= n - 1;
   $("lbImgPos").textContent = `${curImgIdx + 1} / ${n}`;
@@ -978,10 +1007,12 @@ function drawLbPhotoUi() {
   const box = $("lbThumbs"); box.innerHTML = "";
   if (multi) imgs.forEach((im, k) => {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "lb-thumb" + (k === curImgIdx && curAnimIdx < 0 ? " on" : "");
+    b.type = "button"; b.className = "lb-thumb" + (k === curImgIdx ? " on" : "");
     b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(k === curImgIdx)); b.setAttribute("aria-label", `${k + 1}번 사진`); b.title = `${k + 1}번 사진`;
     const t = document.createElement("img"); t.src = im.src; t.alt = ""; t.loading = "lazy";
-    b.appendChild(t); b.onclick = () => setCurImg(k);
+    b.appendChild(t);
+    if (animsOfImg(i, k).length) b.insertAdjacentHTML("beforeend", `<span class="lb-thumb-play">${ico("play")}</span>`);
+    b.onclick = () => setCurImg(k);
     box.appendChild(b);
   });
   const st = $("lbStack"); st.hidden = !stack; st.innerHTML = "";
@@ -995,7 +1026,8 @@ function drawLbPhotoUi() {
   });
 }
 function paintLbStage() {
-  const v = $("lbvid"), im = $("lbimg"), a = curAnimIdx >= 0 ? curItem.anims[curAnimIdx] : null;
+  const v = $("lbvid"), im = $("lbimg");
+  const list = curAnims(), a = curAnimIdx >= 0 ? list[curAnimIdx] : null;
   const stack = lbStackOpen && curAnimIdx < 0;
   v.pause(); v.hidden = true;
   if ($("fxCv").hidden === false) return;   // 살짝 움직이기 미리보기 중
@@ -1004,10 +1036,13 @@ function paintLbStage() {
   else { im.src = curPhotoSrc(); im.alt = curItem.title; im.hidden = stack; }
   paintLbTabs();
 }
-function openLb(i, idx, imgIdx = 0) {   // idx: -1 = 원본 그림, 0부터 = i.anims[idx]; imgIdx: 시리즈 사진 번호(0부터)
+function openLb(i, idx = -1, imgIdx = 0) {   // idx: -1 = 원본 그림, 0부터 = 지금 장의 anims[idx]; imgIdx: 시리즈 사진 번호(0부터)
   if (!i) return;
-  if (!(idx >= 0 && i.anims[idx])) idx = -1;
-  curItem = i; curAnimIdx = idx; curImgIdx = Math.max(0, Math.min(imgIdx || 0, imgsOf(i).length - 1)); lbBusy = false; lbStackOpen = false;
+  const imgs = imgsOf(i);
+  curItem = i; curImgIdx = Math.max(0, Math.min(imgIdx || 0, imgs.length - 1));
+  const list = animsOfImg(i, curImgIdx);
+  curAnimIdx = (idx >= 0 && list[idx]) ? idx : -1;
+  lbBusy = false; lbStackOpen = false;
   resetFx();
   paintLbStage();
   $("lbTitle").textContent = i.title; $("lbDate").textContent = dateAge(i.date);
@@ -1018,9 +1053,9 @@ function openLb(i, idx, imgIdx = 0) {   // idx: -1 = 원본 그림, 0부터 = i.
   $("lbPrev").disabled = vi <= 0; $("lbNext").disabled = vi < 0 || vi >= viewList.length - 1;
   $("lbStatus").textContent = "";
   drawLbTags();
-  $("lbDelAnim").hidden = idx < 0;
-  $("lbDelImg").hidden = idx >= 0;
-  $("lbEdit").hidden = idx >= 0;
+  $("lbDelAnim").hidden = curAnimIdx < 0;
+  $("lbDelImg").hidden = curAnimIdx >= 0;
+  $("lbEdit").hidden = curAnimIdx >= 0;
   $("lbDelAnim").disabled = false; $("lbDelImg").disabled = false; $("lbEdit").disabled = false;
   const wasOpen = $("lb").classList.contains("on");
   $("lb").classList.add("on"); document.body.style.overflow = "hidden";
@@ -1039,10 +1074,10 @@ function setCurImg(k) {   // 시리즈 안에서 사진 바꾸기
 function closeLb() { stopRec(true); $("voiceList").innerHTML = ""; $("lbvid").pause(); resetFx(); $("lb").classList.remove("on"); document.body.style.overflow = ""; }
 $("lb").onclick = e => { if (e.target === $("lb")) closeLb(); };
 $("lbClose").onclick = closeLb;
-const lbStep = d => { const k = viewList.indexOf(curItem) + d; if (k >= 0 && k < viewList.length) { const n = viewList[k]; openLb(n, n.anims.length ? 0 : -1, 0); } };
+const lbStep = d => { const k = viewList.indexOf(curItem) + d; if (k >= 0 && k < viewList.length) openTarget(viewList[k]); };
 const lbArrow = d => {   // 시리즈 안에서는 사진을 넘기고, 끝이면 다음·이전 게시물로
   const imgs = imgsOf(curItem);
-  if (curAnimIdx < 0 && imgs.length > 1) {
+  if (imgs.length > 1) {
     const n = curImgIdx + d;
     if (n >= 0 && n < imgs.length) { setCurImg(n); return; }
   }
@@ -1052,7 +1087,11 @@ $("lbPrev").onclick = () => lbStep(-1);
 $("lbNext").onclick = () => lbStep(1);
 $("lbImgPrev").onclick = () => setCurImg(curImgIdx - 1);
 $("lbImgNext").onclick = () => setCurImg(curImgIdx + 1);
-$("lbStackBtn").onclick = () => { lbStackOpen = !lbStackOpen; paintLbStage(); drawLbPhotoUi(); };
+$("lbStackBtn").onclick = () => {
+  if (!lbStackOpen && (curAnimIdx >= 0 || !$("fxCv").hidden)) { resetFx(); curAnimIdx = -1; }
+  lbStackOpen = !lbStackOpen;
+  paintLbStage(); drawLbPhotoUi();
+};
 document.addEventListener("keydown", e => {
   if (!$("lb").classList.contains("on") || e.target.closest("input, textarea, select, dialog")) return;
   if (e.key === "ArrowLeft") lbArrow(-1); else if (e.key === "ArrowRight") lbArrow(1); else if (e.key === "Escape") closeLb();
@@ -1063,7 +1102,7 @@ $("lbStage").addEventListener("touchstart", e => { lbSwipe = e.touches.length ==
 $("lbStage").addEventListener("touchend", e => {
   if (!lbSwipe) return;
   const t = e.changedTouches[0], dx = t.clientX - lbSwipe.x, dy = t.clientY - lbSwipe.y; lbSwipe = null;
-  if (!curItem || curAnimIdx >= 0 || lbStackOpen || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+  if (!curItem || lbStackOpen || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
   lbArrow(dx < 0 ? 1 : -1);
 }, { passive: true });
 
@@ -1123,19 +1162,22 @@ $("lbAttach").onclick = () => {
   if (!DEMO && !store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
   $("fileAnim").click();
 };
-// 같은 이름 + 번호(이름.mp4, 이름~2.mp4, 이름~3.mp4 ...)로 저장해서 그림과 짝을 맞춤
-$("fileAnim").onchange = e => { const f = e.target.files[0]; e.target.value = ""; attachAnim(f); };
-async function attachAnim(file) {
+// 같은 장의 이름 + 번호(이름.mp4, 이름~2.mp4, 이름~3.mp4 ...)로 저장해서 그 사진과 짝을 맞춤
+$("fileAnim").onchange = e => { const f = e.target.files[0]; e.target.value = ""; attachAnim(f, curImgIdx); };
+async function attachAnim(file, imgIdx = curImgIdx) {
   const i = curItem, st = $("lbStatus");
   if (!file || !i) return;
   if (file.size > 25 * 1024 * 1024) { st.textContent = "파일이 너무 커요 (25MB 이하로 올려주세요)."; return; }
   const ext = file.type === "image/gif" ? "gif" : file.type === "video/webm" ? "webm" : "mp4";
-  const n = Math.max(0, ...i.anims.map(a => a.n)) + 1;
-  const name = n === 1 ? `${i.stem}.${ext}` : `${i.stem}~${n}.${ext}`;
+  const k = Math.max(0, Math.min(imgIdx, imgsOf(i).length - 1));
+  const base = imgStemOf(i, k) || i.stem;   // 시리즈는 지금 보고 있는 장의 파일 이름을 써요(예: …-2.mp4)
+  const n = Math.max(0, ...animsOfImg(i, k).map(a => a.n || 1)) + 1;
+  const name = n === 1 ? `${base}.${ext}` : `${base}~${n}.${ext}`;
   const dir = i.dir || i.folder;
+  const openNew = a => { render(); openLb(i, animsOfImg(i, k).indexOf(a), k); };
   if (DEMO) {
-    i.anims.push({ url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n });
-    render(); openLb(i, i.anims.length - 1, curImgIdx); return;
+    const a = { url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n, stem: base };
+    i.anims.push(a); openNew(a); return;
   }
   st.textContent = "올리는 중…"; $("lbAttach").disabled = true;
   try {
@@ -1145,8 +1187,8 @@ async function attachAnim(file) {
       body: JSON.stringify({ message: `움직이는 짤 추가: ${name}`, content: await toB64(file), branch: BRANCH })
     });
     if (r.ok) {
-      i.anims.push({ url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n, path: `${dir}/${name}`, name });
-      render(); openLb(i, i.anims.length - 1, curImgIdx);
+      const a = { url: URL.createObjectURL(file), kind: ext === "gif" ? "gif" : "video", n, path: `${dir}/${name}`, name, stem: base };
+      i.anims.push(a); openNew(a);
     } else st.textContent = (r.status === 401 || r.status === 403) ? "토큰이 틀렸거나 권한이 없어요." : `올리지 못했어요 (오류 ${r.status}).`;
   } catch (err) {
     st.textContent = "인터넷 연결을 확인하고 다시 시도해 주세요.";
@@ -1155,7 +1197,7 @@ async function attachAnim(file) {
 }
 
 // ───────── ✨ 살짝 움직이기 (AI 없이 이 페이지 안에서 만드는 3초 영상) ─────────
-let fxImg = null, fxName = "float", fxRaf = 0;
+let fxImg = null, fxName = "float", fxRaf = 0, fxForImg = 0;
 const FX = [["float", "둥실둥실"], ["sway", "살랑살랑"], ["pulse", "콩닥콩닥"], ["wiggle", "꿈틀꿈틀"]];
 
 function drawFx(ctx, img, W, H, fx, t) {
@@ -1191,6 +1233,7 @@ function resetFx() {
 
 async function openFx() {
   const i = curItem; if (!i) return;
+  fxForImg = curImgIdx;
   $("lbStatus").textContent = "그림을 불러오는 중…";
   const img = new Image(); img.crossOrigin = "anonymous"; img.src = curPhotoSrc();
   try { await img.decode(); } catch (e) { $("lbStatus").textContent = "그림을 불러오지 못했어요."; return; }
@@ -1246,7 +1289,7 @@ $("fxMake").onclick = async () => {
   if (!DEMO && !store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
   if (!window.MediaRecorder) { $("lbStatus").textContent = "이 브라우저에서는 영상을 만들 수 없어요. 다른 브라우저로 열어보세요."; return; }
   $("fxMake").disabled = true; $("lbStatus").textContent = "3초 영상을 만드는 중…";
-  try { await attachAnim(await recordFx(fxImg, fxName)); }
+  try { await attachAnim(await recordFx(fxImg, fxName), fxForImg); }
   catch (e) { $("lbStatus").textContent = "영상을 만들지 못했어요."; }
   $("fxMake").disabled = false;
 };
@@ -1299,7 +1342,7 @@ function aiVideoUrl(v) {
   if (c && c.path) return AI.base + "/gradio_api/file=" + c.path;
   return "";
 }
-async function aiAnimate(i, hf, st, srcUrl) {   // srcUrl: 시리즈에서 지금 보고 있는 사진
+async function aiAnimate(i, hf, st, srcUrl, imgIdx = curImgIdx) {   // srcUrl: 시리즈에서 지금 보고 있는 사진
   const imgBlob = await (await fetch(srcUrl || i.src)).blob();
   const fname = "drawing." + ((imgBlob.type.split("/")[1] || "png").replace("jpeg", "jpg"));
   // 1) 그림 올리기
@@ -1357,7 +1400,7 @@ async function aiAnimate(i, hf, st, srcUrl) {   // srcUrl: 시리즈에서 지�
   if (err) throw new Error(err);
   if (!url) throw new Error("영상을 받지 못했어요");
   const vb = await (await fetch(url)).blob();
-  await attachAnim(new File([vb], "ai.mp4", { type: "video/mp4" }));
+  await attachAnim(new File([vb], "ai.mp4", { type: "video/mp4" }), imgIdx);
 }
 function aiFailText(raw) {
   const m = String(raw || "");
@@ -1375,11 +1418,11 @@ $("aiBtn").onclick = async () => {
   if (!store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
   const hf = store.get(HF_KEY);
   if (!hf) { tokState("AI로 움직이려면 Hugging Face 무료 토큰이 필요해요."); $("dlg").showModal(); return; }
-  const srcUrl = curPhotoSrc();
+  const srcUrl = curPhotoSrc(), imgIdx = curImgIdx;
   $("aiBtn").disabled = true;
   try {
     st.textContent = "AI에 연결하는 중…";
-    await aiAnimate(i, hf, st, srcUrl);
+    await aiAnimate(i, hf, st, srcUrl, imgIdx);
   } catch (e) {
     st.textContent = aiFailText((e && e.message) || e);
   }
@@ -2060,11 +2103,11 @@ function animFileName(i, a) {
   return a.n > 1 ? `${i.stem}~${a.n}.${ext}` : `${i.stem}.${ext}`;
 }
 async function deleteAnim() {
-  const i = curItem, k = curAnimIdx;
-  if (!i || k < 0 || !i.anims[k] || lbBusy) return;
+  const i = curItem, k = curAnimIdx, list = curAnims();
+  if (!i || k < 0 || !list[k] || lbBusy) return;
   if (!confirm("이 움직이는 영상을 삭제할까요?")) return;
   if (needToken()) return;
-  const st = $("lbStatus"), a = i.anims[k];
+  const st = $("lbStatus"), a = list[k];
   if (!DEMO) {
     const name = animFileName(i, a), path = a.path || `${i.dir || i.folder}/${name}`;
     lbBusy = true; $("lbDelAnim").disabled = true; st.textContent = "삭제하는 중…";
@@ -2072,9 +2115,11 @@ async function deleteAnim() {
     lbBusy = false; $("lbDelAnim").disabled = false;
     if (!ok) { st.textContent = "영상을 삭제하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요."; return; }
   }
-  i.anims.splice(k, 1);
+  const at = i.anims.indexOf(a);
+  if (at >= 0) i.anims.splice(at, 1);
   render();
-  openLb(i, i.anims.length ? Math.min(k, i.anims.length - 1) : -1, curImgIdx);
+  const remain = animsOfImg(i, curImgIdx);
+  openLb(i, remain.length ? Math.min(k, remain.length - 1) : -1, curImgIdx);
   $("lbStatus").textContent = "영상을 삭제했어요.";
 }
 $("lbDelAnim").onclick = deleteAnim;
@@ -2110,7 +2155,7 @@ async function deleteImage() {
   render();
   const next = viewList.length ? viewList[pos < 0 ? 0 : Math.min(pos, viewList.length - 1)] : null;
   if (next) {
-    openLb(next, next.anims.length ? 0 : -1);
+    openTarget(next);
     $("lbStatus").textContent = "그림을 삭제했어요." + (partial ? " 연결된 일부 파일은 지우지 못했어요." : "");
   } else closeLb();
 }
