@@ -482,7 +482,7 @@
         <div class="tagline"><div class="chips" id="lbTags"></div><input id="lbTagAdd" placeholder="태그 추가 후 Enter" maxlength="12" aria-label="태그 추가"></div>
       </div>
       <div class="sec">
-        <div class="seclabel">그림 이야기<em id="lbAge"></em></div>
+        <div class="seclabel">그림 이야기<span id="lbMemoPos"></span><em id="lbAge"></em></div>
         <textarea id="memoTxt" maxlength="500" placeholder="아이가 한 말이나 그림 이야기를 적어 두세요" aria-label="그림 이야기"></textarea>
         <div class="btnrow"><button id="memoSave" class="btn btn-quiet btn-sm"><svg class="ic"><use href="#i-note"/></svg>글 저장</button></div>
         <div class="voices" id="voiceList"></div>
@@ -736,6 +736,26 @@ const monthLabel = k => /^\d{4}-\d{2}$/.test(k) ? `${k.slice(0, 4)}년 ${+k.slic
 const imgsOf = i => (i && Array.isArray(i.images) && i.images.length ? i.images : (i && i.src ? [{ path: i.path || "", src: i.src }] : []));
 const imgStemOf = (i, k) => { const im = imgsOf(i)[k]; return im && im.path ? stemOf(im.path.split("/").pop()) : (i && i.stem) || ""; };
 const animStemOf = a => a && a.stem ? a.stem : stemOf((a && (a.name || (a.path || "").split("/").pop())) || "").replace(/~\d+$/, "");
+// 장별 그림 이야기: 사진마다 메모를 따로 저장해요. 키는 그림 폴더(images/) 기준 사진 경로예요. 예: "2026-12/2026-12-22_스노클링-3.jpg"
+// 예전에 대표 키(i.key) 하나에만 적어 둔 이야기도 그대로 읽혀요(대표 키가 사진 이름이 아니면 첫 장의 이야기로).
+const imgRelKey = (i, k) => {
+  const im = imgsOf(i)[k];
+  if (!im || !im.path) return k === 0 ? ((i && i.key) || "") : "";
+  const p = String(im.path), pre = i && i.folder ? i.folder + "/" : "";
+  return pre && p.startsWith(pre) ? p.slice(pre.length) : p;
+};
+const imgKeysOf = i => imgsOf(i).map((_, k) => imgRelKey(i, k));
+const legacyMemoKey = i => { const ks = imgKeysOf(i); return i && i.key && !ks.includes(i.key) ? i.key : ""; };
+const imgMemosOf = i => {
+  const n = imgsOf(i).length;
+  if (!i || !n) return [];
+  if (Array.isArray(i.imgMemos) && i.imgMemos.length === n) return i.imgMemos;
+  return Array.from({ length: n }, (_, k) => k === 0 ? (i.memo || "") : "");
+};
+const memoForImg = (i, k) => (imgMemosOf(i)[k] || "");
+const repMemoOf = i => imgMemosOf(i).find(m => m) || "";
+const memoSlotKey = (i, k) => `${i.repo || ""}|${i.key || ""}|${imgRelKey(i, k)}`;
+const memoDrafts = new Map();   // 저장 전 입력 중인 초안(장을 옮겨도 사라지지 않게)
 // 한 장에 붙은 움직임만 골라요. 예전에 시리즈 대표 이름(…-1.mp4)으로 저장된 영상은 그 이름의 사진에 붙고,
 // 맞는 사진 이름이 없는 영상은 첫 장으로 이어요.
 const animsOfImg = (i, k) => {
@@ -824,10 +844,14 @@ async function load() {
           const postAnims = [];
           stems.forEach(s => (anims[rep.dir + "/" + s] || []).forEach(a => postAnims.push(a)));
           postAnims.sort((x, y) => (stems.indexOf(animStemOf(x)) - stems.indexOf(animStemOf(y))) || (x.n - y.n));
+          const relKeys = ordered.map(p => pre && p.startsWith(pre) ? p.slice(pre.length) : p);
+          const imgMemos = relKeys.map(rk => typeof mmap[rk] === "string" ? mmap[rk] : "");
+          const legacy = !relKeys.includes(key) && typeof mmap[key] === "string" ? mmap[key] : "";
+          if (legacy && !imgMemos[0]) imgMemos[0] = legacy;
           items.push({
             date, title, src: list[0].src, image: ordered[0], images: list, stem, repo, folder, dir: rep.dir, path: ordered[0],
             key, isPost, tags: Array.isArray(tmap[key]) ? tmap[key] : [],
-            memo: typeof mmap[key] === "string" ? mmap[key] : "",
+            memo: imgMemos.find(m => m) || "", imgMemos,
             voices: (voices[rep.dir + "/" + stem] || []).sort((x, y) => x.n - y.n),
             anims: postAnims
           });
@@ -881,7 +905,8 @@ function card(i) {
   f.querySelector("b").textContent = i.title;
   f.querySelector("span").textContent = dateAge(i.date);
   if (i.anims.length) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge">${ico("play")}${i.anims.length > 1 ? i.anims.length : ""}</span>`);
-  if (i.memo || i.voices.length) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge l" title="이야기가 있어요">${i.memo ? ico("note") : ""}${i.voices.length ? ico("mic") : ""}</span>`);
+  const hasMemo = !!(i.memo || imgMemosOf(i).some(m => m));
+  if (hasMemo || i.voices.length) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge l" title="이야기가 있어요">${hasMemo ? ico("note") : ""}${i.voices.length ? ico("mic") : ""}</span>`);
   if (nImg > 1) f.querySelector(".mat").insertAdjacentHTML("beforeend", `<span class="badge s" title="사진이 ${nImg}장인 시리즈">📚 ${nImg}장</span>`);
   const open = () => openTarget(i);
   f.onclick = open;
@@ -917,7 +942,7 @@ function render() {
   const filtering = !!(q || yearSel || animOnly || chipSel);
   const list = ALL.filter(i =>
     (!yearSel || i.date.startsWith(yearSel)) && (!animOnly || i.anims.length) &&
-    (!chipSel || allWords(i).includes(chipSel)) && (!q || `${i.title} ${i.date} ${i.tags.join(" ")} ${i.memo || ""}`.toLowerCase().includes(q)));
+    (!chipSel || allWords(i).includes(chipSel)) && (!q || `${i.title} ${i.date} ${i.tags.join(" ")} ${i.memo || ""} ${imgMemosOf(i).join(" ")}`.toLowerCase().includes(q)));
   $("count").textContent = filtering ? `그림 ${ALL.length}점 중 ${list.length}점` : `그림 ${ALL.length}점`;
   $("skel").hidden = true;
   const dates = ALL.map(i => i.date).filter(Boolean).sort();
@@ -974,6 +999,21 @@ let curItem = null, curAnimIdx = -1, curImgIdx = 0, lbBusy = false, lbStackOpen 
 const curImgEntry = () => { const im = imgsOf(curItem); return im[Math.max(0, Math.min(curImgIdx, im.length - 1))] || null; };
 const curPhotoSrc = () => { const e = curImgEntry(); return e ? e.src : (curItem ? curItem.src : ""); };
 const curAnims = () => curItem ? animsOfImg(curItem, curImgIdx) : [];
+// 지금 보고 있는 장의 이야기를 입력칸에 채우고, 저장 안 한 초안은 장별로 기억해 둬요.
+function captureMemoDraft() {
+  if (!curItem) return;
+  const slot = memoSlotKey(curItem, curImgIdx), saved = memoForImg(curItem, curImgIdx) || "", v = $("memoTxt").value;
+  if (v !== saved) memoDrafts.set(slot, v); else memoDrafts.delete(slot);
+}
+function paintMemoEditor() {
+  const i = curItem; if (!i) return;
+  const imgs = imgsOf(i), n = imgs.length, k = Math.max(0, Math.min(curImgIdx, n - 1)), multi = n > 1;
+  const slot = memoSlotKey(i, k), draft = memoDrafts.get(slot);
+  $("memoTxt").value = draft != null ? draft : (memoForImg(i, k) || "");
+  $("lbMemoPos").textContent = multi ? ` (${k + 1} / ${n})` : "";
+  $("memoTxt").placeholder = multi ? `${k + 1}번 그림의 이야기를 적어 두세요` : "아이가 한 말이나 그림 이야기를 적어 두세요";
+  $("memoTxt").setAttribute("aria-label", multi ? `그림 이야기 (${k + 1} / ${n})` : "그림 이야기");
+}
 
 function paintLbTabs() {
   const i = curItem, tabs = $("lbTabs"); tabs.innerHTML = "";
@@ -1038,6 +1078,7 @@ function paintLbStage() {
 }
 function openLb(i, idx = -1, imgIdx = 0) {   // idx: -1 = 원본 그림, 0부터 = 지금 장의 anims[idx]; imgIdx: 시리즈 사진 번호(0부터)
   if (!i) return;
+  if ($("lb").classList.contains("on")) captureMemoDraft();
   const imgs = imgsOf(i);
   curItem = i; curImgIdx = Math.max(0, Math.min(imgIdx || 0, imgs.length - 1));
   const list = animsOfImg(i, curImgIdx);
@@ -1046,7 +1087,7 @@ function openLb(i, idx = -1, imgIdx = 0) {   // idx: -1 = 원본 그림, 0부터
   resetFx();
   paintLbStage();
   $("lbTitle").textContent = i.title; $("lbDate").textContent = dateAge(i.date);
-  $("memoTxt").value = i.memo || ""; $("lbAge").textContent = "";
+  paintMemoEditor(); $("lbAge").textContent = "";
   stopRec(true); $("recPanel").hidden = true; drawVoices();
   const vi = viewList.indexOf(i);
   $("lbPos").textContent = vi >= 0 ? `${vi + 1} / ${viewList.length}` : "";
@@ -1065,13 +1106,14 @@ function openLb(i, idx = -1, imgIdx = 0) {   // idx: -1 = 원본 그림, 0부터
 function setCurImg(k) {   // 시리즈 안에서 사진 바꾸기
   const i = curItem, imgs = imgsOf(i);
   if (!i || k < 0 || k >= imgs.length) return;
+  captureMemoDraft();
   curImgIdx = k; curAnimIdx = -1; lbStackOpen = false;
   resetFx();
   $("lbStatus").textContent = "";
   $("lbDelAnim").hidden = true; $("lbDelImg").hidden = false; $("lbEdit").hidden = false;
-  paintLbStage(); drawLbPhotoUi();
+  paintLbStage(); drawLbPhotoUi(); paintMemoEditor();
 }
-function closeLb() { stopRec(true); $("voiceList").innerHTML = ""; $("lbvid").pause(); resetFx(); $("lb").classList.remove("on"); document.body.style.overflow = ""; }
+function closeLb() { captureMemoDraft(); stopRec(true); $("voiceList").innerHTML = ""; $("lbvid").pause(); resetFx(); $("lb").classList.remove("on"); document.body.style.overflow = ""; }
 $("lb").onclick = e => { if (e.target === $("lb")) closeLb(); };
 $("lbClose").onclick = closeLb;
 const lbStep = d => { const k = viewList.indexOf(curItem) + d; if (k >= 0 && k < viewList.length) openTarget(viewList[k]); };
@@ -1316,9 +1358,10 @@ const AI = {
 function aiCleanText(s) {
   return String(s || "").replace(/["“”'‘’]/g, " ").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim();
 }
-function aiPromptFor(i, memoText) {   // 제목·설명을 합쳐 300자 안팎으로 자른 뒤 덧붙여요
+function aiPromptFor(i, memoText, imgIdx) {   // 제목·설명을 합쳐 300자 안팎으로 자른 뒤 덧붙여요 (imgIdx를 주면 그 장의 이야기만 봐요)
   let title = aiCleanText(i && i.title).slice(0, 120);
-  let memo = aiCleanText(memoText != null && String(memoText).trim() ? memoText : (i && i.memo) || "");
+  const fallback = typeof imgIdx === "number" ? (imgMemosOf(i)[imgIdx] || "") : ((i && i.memo) || "");
+  let memo = aiCleanText(memoText != null && String(memoText).trim() ? memoText : fallback);
   if (title.length + memo.length > 300) memo = memo.slice(0, Math.max(0, 300 - title.length)).trim();
   if (!title && !memo) return AI.prompt;
   const bits = [];
@@ -1342,7 +1385,7 @@ function aiVideoUrl(v) {
   if (c && c.path) return AI.base + "/gradio_api/file=" + c.path;
   return "";
 }
-async function aiAnimate(i, hf, st, srcUrl, imgIdx = curImgIdx) {   // srcUrl: 시리즈에서 지금 보고 있는 사진
+async function aiAnimate(i, hf, st, srcUrl, imgIdx = curImgIdx, memoText) {   // srcUrl: 시리즈에서 지금 보고 있는 사진, memoText: 누른 순간 그 장의 이야기
   const imgBlob = await (await fetch(srcUrl || i.src)).blob();
   const fname = "drawing." + ((imgBlob.type.split("/")[1] || "png").replace("jpeg", "jpg"));
   // 1) 그림 올리기
@@ -1355,7 +1398,7 @@ async function aiAnimate(i, hf, st, srcUrl, imgIdx = curImgIdx) {   // srcUrl: �
   st.textContent = "AI가 그림을 움직이는 중… 30초~2분쯤 걸릴 수 있어요. 이 창을 닫지 마세요.";
   // 2) 영상 만들기 요청 (입력 순서: 그림, 설명, 단계 수, 제외할 것, 길이(초), guidance, guidance2, seed, seed 무작위)
   //    이 Space가 그림 크기는 알아서 맞춰 줘요.
-  const prompt = aiPromptFor(i, $("memoTxt").value);
+  const prompt = aiPromptFor(i, memoText != null ? memoText : $("memoTxt").value, imgIdx);
   const body = { data: [
     { path: paths[0], orig_name: fname, meta: { _type: "gradio.FileData" } },
     prompt, AI.steps, AI.negative, AI.seconds, AI.guidance, AI.guidance2, 42, true
@@ -1418,11 +1461,11 @@ $("aiBtn").onclick = async () => {
   if (!store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
   const hf = store.get(HF_KEY);
   if (!hf) { tokState("AI로 움직이려면 Hugging Face 무료 토큰이 필요해요."); $("dlg").showModal(); return; }
-  const srcUrl = curPhotoSrc(), imgIdx = curImgIdx;
+  const srcUrl = curPhotoSrc(), imgIdx = curImgIdx, memoText = $("memoTxt").value;
   $("aiBtn").disabled = true;
   try {
     st.textContent = "AI에 연결하는 중…";
-    await aiAnimate(i, hf, st, srcUrl, imgIdx);
+    await aiAnimate(i, hf, st, srcUrl, imgIdx, memoText);
   } catch (e) {
     st.textContent = aiFailText((e && e.message) || e);
   }
@@ -1887,7 +1930,7 @@ function saveDemoPost() {
   const keyName = multi ? `${date}_${slug}-1.jpg` : `${date}_${slug}.jpg`;
   const imgs = draft.photos.map((p, k) => ({ path: `images/${m}/${multi ? `${date}_${slug}-${k + 1}.jpg` : `${date}_${slug}.jpg`}`, src: p.url }));
   const item = { date, title, src: imgs[0].src, image: imgs[0].path, images: imgs, stem: stemOf(keyName), repo: "demo", folder: "images", dir: "images", path: imgs[0].path,
-    key: `${m}/${keyName}`, isPost: multi, tags: curTags.slice(), anims: [], voices: [], memo: "" };
+    key: `${m}/${keyName}`, isPost: multi, tags: curTags.slice(), anims: [], voices: [], memo: "", imgMemos: imgs.map(() => "") };
   ALL.unshift(item);
   openSet.add(m); fillYears(); render();
   discardDraftState(); show("gallery");
@@ -1928,7 +1971,7 @@ async function saveNewPost() {
     const keyName = multi ? `${base}-1.jpg` : `${base}.jpg`;
     const imgs = paths.map((p, k) => ({ path: p, src: photos[k].url || rawUrl(UP.repo, p) }));
     const item = { date, title, src: imgs[0].src, image: paths[0], images: imgs, stem: stemOf(keyName), repo: UP.repo, folder: UP.folder, dir, path: paths[0],
-      key: `${m}/${keyName}`, isPost: multi, tags: curTags.slice(), anims: [], voices: [], memo: "" };
+      key: `${m}/${keyName}`, isPost: multi, tags: curTags.slice(), anims: [], voices: [], memo: "", imgMemos: imgs.map(() => "") };
     ALL.unshift(item);
     openSet.add(m); fillYears(); render();
     discardDraftState(); show("gallery");
@@ -1947,9 +1990,12 @@ async function saveNewPost() {
 async function saveEdit() {
   const i = draft.editing, st = $("status");
   if (!i) return;
+  const memosByPath = {};
+  imgsOf(i).forEach((im, k) => { const v = memoForImg(i, k); if (v) memosByPath[im.path] = v; });
   if (DEMO) {
     const imgs = draft.photos.map((p, k) => ({ path: p.kind === "existing" ? p.path : `${i.dir}/demo-${Date.now()}-${k}.jpg`, src: p.url }));
     i.images = imgs; i.src = imgs[0].src; i.image = imgs[0].path; i.path = imgs[0].path; i.isPost = i.isPost || imgs.length > 1;
+    i.imgMemos = imgs.map(im => memosByPath[im.path] || ""); i.memo = i.imgMemos.find(m => m) || "";
     discardDraftState(); render(); show("gallery"); openLb(i, -1, 0); return;
   }
   if (!store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return; }
@@ -1988,6 +2034,7 @@ async function saveEdit() {
     }
     i.images = finalPaths.map(p => ({ path: p, src: newUrl[p] || rawUrl(i.repo, p) }));
     i.src = i.images[0].src; i.image = finalPaths[0]; i.path = finalPaths[0]; i.isPost = true;
+    i.imgMemos = finalPaths.map(p => memosByPath[p] || ""); i.memo = i.imgMemos.find(m => m) || "";
     discardDraftState(); lbBusy = false; render(); show("gallery"); openLb(i, -1, 0);
     $("lbStatus").textContent = partial ? "사진 순서는 저장했지만, 뺀 사진 파일 일부를 지우지 못했어요." : "사진을 저장했어요.";
   } catch (e) {
@@ -2038,7 +2085,7 @@ async function saveTags(i, tags) {   // 성공하면 true
 }
 
 // 글 메모는 memos.json 한 파일에, 음성은 그림과 같은 폴더에 '이름@1.webm' 으로 저장해요
-async function saveMap(i, file, val, msg) {   // val: 문자열 또는 null(삭제). 성공하면 true
+async function updateMap(i, file, mutate, msg) {   // map을 고쳐 저장. 성공하면 true
   if (DEMO) return true;
   const url = `https://api.github.com/repos/${USER}/${i.repo}/contents/${i.folder}/${file}`;
   const H = { Authorization: `Bearer ${store.get(TOKEN_KEY)}`, Accept: "application/vnd.github+json" };
@@ -2052,7 +2099,7 @@ async function saveMap(i, file, val, msg) {   // val: 문자열 또는 null(삭�
           : await (await fetch(`${url}?ref=${BRANCH}&_=${Date.now()}`, { headers: { ...H, Accept: "application/vnd.github.raw+json" } })).text();
         map = JSON.parse(txt || "{}");
       } else if (g.status !== 404) return false;
-      if (val) map[i.key] = val; else delete map[i.key];
+      mutate(map);
       const r = await fetch(url, {
         method: "PUT", headers: { ...H, "Content-Type": "application/json" },
         body: JSON.stringify({ message: msg, content: utf8ToB64(JSON.stringify(map)), branch: BRANCH, ...(sha ? { sha } : {}) })
@@ -2063,14 +2110,24 @@ async function saveMap(i, file, val, msg) {   // val: 문자열 또는 null(삭�
   } catch (e) {}
   return false;
 }
+async function saveMap(i, file, val, msg) {   // val: 문자열 또는 null(삭제). 성공하면 true
+  return updateMap(i, file, map => { if (val) map[i.key] = val; else delete map[i.key]; }, msg);
+}
 const needToken = () => { if (!DEMO && !store.get(TOKEN_KEY)) { tokState(); $("dlg").showModal(); return true; } return false; };
 $("memoSave").onclick = async () => {
-  const i = curItem, st = $("lbStatus"); if (!i || needToken()) return;
-  const text = $("memoTxt").value.trim().slice(0, 500), prev = i.memo || "";
+  const i = curItem, k = curImgIdx, st = $("lbStatus"); if (!i || needToken()) return;
+  const text = $("memoTxt").value.trim().slice(0, 500), mk = imgRelKey(i, k);
+  if (!mk) return;
   st.textContent = "저장 중…"; $("memoSave").disabled = true;
-  i.memo = text;
-  const ok = await saveMap(i, "memos.json", text || null, "그림 이야기 저장");
-  if (!ok) { i.memo = prev; $("memoTxt").value = prev; }
+  const ok = await updateMap(i, "memos.json", map => {
+    if (text) map[mk] = text; else delete map[mk];
+    if (k === 0) { const alias = legacyMemoKey(i); if (alias) delete map[alias]; }   // 예전 대표 키에 있던 이야기는 장별 키로 옮겨요
+  }, "그림 이야기 저장");
+  if (ok) {
+    const ms = imgMemosOf(i).slice(); while (ms.length < imgsOf(i).length) ms.push("");
+    ms[k] = text; i.imgMemos = ms; i.memo = repMemoOf(i);
+    memoDrafts.delete(memoSlotKey(i, k));
+  }
   st.textContent = ok ? "저장했어요." : "저장하지 못했어요. 토큰과 인터넷 연결을 확인해 주세요.";
   $("memoSave").disabled = false; render();
 };
@@ -2140,7 +2197,7 @@ async function deleteImage() {
       if (v.path && !(await ghDeleteFile(i.repo, v.path, `Delete voice: ${v.path.split("/").pop()}`))) partial = true;
     }
     if (!(await saveMap(i, "tags.json", null, `그림 삭제: ${i.title}`))) partial = true;
-    if (!(await saveMap(i, "memos.json", null, `그림 삭제: ${i.title}`))) partial = true;
+    if (!(await updateMap(i, "memos.json", map => { imgKeysOf(i).forEach(k => delete map[k]); if (i.key) delete map[i.key]; }, `그림 삭제: ${i.title}`))) partial = true;
     if (i.isPost && !(await saveMap(i, "posts.json", null, `시리즈 삭제: ${i.title}`))) partial = true;
     let imgOk = true;   // 첨부된 그림 파일 모두(시리즈는 장마다)
     for (const im of imgsOf(i)) {
